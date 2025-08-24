@@ -7,3 +7,12 @@ node_modules/
 .scannerwork/
 mutation.html
 stryker.log
+
+# Newman/API Testing Reports
+newman-reports/
+api-reports/
+sprint5-bugs-reports/
+postman-environment.json
+sprint5-bugs-environment.json
+docker-compose-bugs.yml
+*.newman.json

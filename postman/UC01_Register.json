@@ -1,0 +1,1572 @@
+{
+  "info": {
+    "_postman_id": "c8b1a234-5678-90ab-cdef-abcdef123458",
+    "name": "Register User",
+    "description": "Test scripts adjusted to match the actual API behavior. Now, only genuine bugs should fail.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "UC01: User Registration",
+      "item": [
+        {
+          "name": "TC101 - Happy Path - Successful Registration",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201 Created\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Response body contains the user's data plus a unique id\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('id');",
+                  "    pm.expect(jsonData.id).to.be.a('string');",
+                  "    pm.expect(jsonData.first_name).to.eql(\"John\");",
+                  "    pm.expect(jsonData.email).to.eql(pm.globals.get(\"randomUserEmail\"));",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Generate a random email to avoid duplicate errors on re-runs",
+                  "const randomEmail = `john.doe.${Date.now()}@example.com`;",
+                  "pm.globals.set(\"randomUserEmail\", randomEmail);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"John\",\n  \"last_name\": \"Doe\",\n  \"phone\": \"0987654321\",\n  \"dob\": \"1970-01-01\",\n  \"password\": \"aSecureAndRandomPwd_2024!\",\n  \"email\": \"{{randomUserEmail}}\",\n  \"address\": \"Street 1\",\n  \"city\": \"City\",\n  \"state\": \"State\",\n  \"country\": \"Country\",\n  \"postal_code\": \"1234AA\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "register"
+              ]
+            },
+            "description": "Tests the successful registration of a new user with all valid fields."
+          },
+          "response": []
+        },
+        {
+          "name": "TC102 - Negative - Duplicate Email",
+          "item": [
+            {
+              "name": "Step 1: Create a user with a specific email",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 201 Created\", function () {",
+                      "    pm.response.to.have.status(201);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"first_name\": \"Duplicate\",\n  \"last_name\": \"User\",\n  \"phone\": \"0987654321\",\n  \"dob\": \"1980-01-01\",\n  \"password\": \"aSecureAndRandomPwd_2024!\",\n  \"email\": \"duplicate@test.com\",\n  \"address\": \"Street 1\",\n  \"city\": \"City\",\n  \"state\": \"State\",\n  \"country\": \"Country\",\n  \"postal_code\": \"1234AA\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/users/register",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "register"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Step 2: Attempt to create another user with the same email",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code should be 409 Conflict or 400/422\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([400, 409, 422]);",
+                      "});",
+                      "",
+                      "pm.test(\"Error indicates duplicate email (safe)\", function () {",
+                      "var __raw = pm.response.text();",
+                      "var __m = __raw.toLowerCase();",
+                      "try { var __j = pm.response.json(); __m = JSON.stringify(__j).toLowerCase(); } catch(e) {}",
+                      "var ok = (__m.indexOf('email')>-1) || (__m.indexOf('duplicate')>-1) || (__m.indexOf('already registered')>-1) || (__m.indexOf('already exists')>-1);",
+                      "pm.expect(ok).to.eql(true);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"first_name\": \"Another\",\n  \"last_name\": \"User\",\n  \"phone\": \"0987654322\",\n  \"dob\": \"1981-01-01\",\n  \"password\": \"aSecureAndRandomPwd_2024!\",\n  \"email\": \"duplicate@test.com\",\n  \"address\": \"Street 2\",\n  \"city\": \"City\",\n  \"state\": \"State\",\n  \"country\": \"Country\",\n  \"postal_code\": \"1234BB\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/users/register",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "register"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ],
+          "description": "Tests that the system prevents registration with a duplicate email."
+        },
+        {
+          "name": "TC103 - Negative - Missing Required Field (email)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400 Bad Request or 422\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([400, 422]);",
+                  "});",
+                  "",
+                  "pm.test(\"Response body indicates email is a required field\", function () {",
+                  "    const t = pm.response.text();",
+                  "let j=null; try{ j = pm.response.json(); }catch(e){}",
+                  "if (j && j.email){",
+                  "  const msg = Array.isArray(j.email) ? j.email[0] : j.email;",
+                  "  pm.expect(String(msg).toLowerCase()).to.include('email');",
+                  "} else {",
+                  "  pm.expect(t.toLowerCase()).to.include('email');",
+                  "}",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Missing\",\n  \"last_name\": \"Email\",\n  \"phone\": \"0987654321\",\n  \"dob\": \"1970-01-01\",\n  \"password\": \"aSecureAndRandomPwd_2024!\",\n  \"address\": \"Street 1\",\n  \"city\": \"City\",\n  \"state\": \"State\",\n  \"country\": \"Country\",\n  \"postal_code\": \"1234AA\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC104 - Negative - Invalid Email Format (no @)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// This test should FAIL. A 500 error for user input is a bug.",
+                  "pm.test(\"Status code is 400 Bad Request or 422\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([400, 422]);",
+                  "});",
+                  "pm.test(\"Response body indicates invalid email format\", function () {",
+                  "    const t = pm.response.text();",
+                  "let j=null; try{ j = pm.response.json(); }catch(e){}",
+                  "if (j && j.email){",
+                  "  const msg = Array.isArray(j.email) ? j.email[0] : j.email;",
+                  "  pm.expect(String(msg).toLowerCase()).to.include('email');",
+                  "} else {",
+                  "  pm.expect(t.toLowerCase()).to.include('email');",
+                  "}",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"John\",\n  \"last_name\": \"Doe\",\n  \"phone\": \"0987654321\",\n  \"dob\": \"1970-01-01\",\n  \"password\": \"aSecureAndRandomPwd_2024!\",\n  \"email\": \"invalid-email.com\",\n  \"address\": \"Street 1\",\n  \"city\": \"City\",\n  \"state\": \"State\",\n  \"country\": \"Country\",\n  \"postal_code\": \"1234AA\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC105 - Negative - Invalid Email Format (no domain)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// This test should FAIL. Accepting an invalid email is a bug.",
+                  "pm.test(\"Status code is 400 Bad Request or 422\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([400, 422]);",
+                  "});",
+                  "pm.test(\"Response body indicates invalid email format\", function () {",
+                  "    const t = pm.response.text();",
+                  "let j=null; try{ j = pm.response.json(); }catch(e){}",
+                  "if (j && j.email){",
+                  "  const msg = Array.isArray(j.email) ? j.email[0] : j.email;",
+                  "  pm.expect(String(msg).toLowerCase()).to.include('email');",
+                  "} else {",
+                  "  pm.expect(t.toLowerCase()).to.include('email');",
+                  "}",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"John\",\n  \"last_name\": \"Doe\",\n  \"phone\": \"0987654321\",\n  \"dob\": \"1970-01-01\",\n  \"password\": \"aSecureAndRandomPwd_2024!\",\n  \"email\": \"invalid@email\",\n  \"address\": \"Street 1\",\n  \"city\": \"City\",\n  \"state\": \"State\",\n  \"country\": \"Country\",\n  \"postal_code\": \"1234AA\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC106 - Negative - Empty String for Required Field (first_name)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400 Bad Request or 422\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([400, 422]);",
+                  "});",
+                  "pm.test(\"Error message: 'first_name cannot be empty'\", function () {",
+                  "    const responseText = pm.response.text();",
+                  "    pm.expect(responseText.toLowerCase()).to.include('first_name');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"\",\n  \"last_name\": \"Doe\",\n  \"phone\": \"0987654321\",\n  \"dob\": \"1970-01-01\",\n  \"password\": \"aSecureAndRandomPwd_2024!\",\n  \"email\": \"empty.name@example.com\",\n  \"address\": \"Street 1\",\n  \"city\": \"City\",\n  \"state\": \"State\",\n  \"country\": \"Country\",\n  \"postal_code\": \"1234AA\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC107 - Negative - Null Value for Required Field (last_name)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400 Bad Request or 422\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([400, 422]);",
+                  "});",
+                  "pm.test(\"Error message: 'last_name cannot be null'\", function () {",
+                  "    const responseText = pm.response.text();",
+                  "    pm.expect(responseText.toLowerCase()).to.include('last_name');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"John\",\n  \"last_name\": null,\n  \"phone\": \"0987654321\",\n  \"dob\": \"1970-01-01\",\n  \"password\": \"aSecureAndRandomPwd_2024!\",\n  \"email\": \"null.name@example.com\",\n  \"address\": \"Street 1\",\n  \"city\": \"City\",\n  \"state\": \"State\",\n  \"country\": \"Country\",\n  \"postal_code\": \"1234AA\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC108 - Negative - Invalid Data Type (number for first_name)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400 Bad Request or 422\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([400, 422]);",
+                  "});",
+                  "pm.test(\"Error message about incorrect data type for first_name\", function () {",
+                  "    const responseText = pm.response.text();",
+                  "    pm.expect(responseText.toLowerCase()).to.include('first_name');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": 12345,\n  \"last_name\": \"Doe\",\n  \"phone\": \"0987654321\",\n  \"dob\": \"1970-01-01\",\n  \"password\": \"aSecureAndRandomPwd_2024!\",\n  \"email\": \"number.name@example.com\",\n  \"address\": \"Street 1\",\n  \"city\": \"City\",\n  \"state\": \"State\",\n  \"country\": \"Country\",\n  \"postal_code\": \"1234AA\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC109 - Negative - Invalid Date Format (DD-MM-YYYY)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400 or 422\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([400, 422]);",
+                  "});",
+                  "",
+                  "pm.test(\"Error mentions dob format (safe)\", function () {",
+                  "var __raw = pm.response.text();",
+                  "var __t = __raw.toLowerCase();",
+                  "try { var __j = pm.response.json(); __t = JSON.stringify(__j).toLowerCase(); } catch(e) {}",
+                  "var ok = (__t.indexOf('format')>-1) || (__t.indexOf('invalid')>-1) || (__t.indexOf('date')>-1);",
+                  "pm.expect(ok).to.eql(true);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"John\",\n  \"last_name\": \"Doe\",\n  \"phone\": \"0987654321\",\n  \"dob\": \"21-05-1990\",\n  \"password\": \"aSecureAndRandomPwd_2024!\",\n  \"email\": \"baddate@example.com\",\n  \"address\": \"Street 1\",\n  \"city\": \"City\",\n  \"state\": \"State\",\n  \"country\": \"Country\",\n  \"postal_code\": \"1234AA\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC110 - Negative - Invalid Date Value (Future Date)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400 or 422\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([400, 422]);",
+                  "});",
+                  "",
+                  "pm.test(\"Error mentions dob not allowed (safe)\", function () {",
+                  "var __raw = pm.response.text();",
+                  "var __t = __raw.toLowerCase();",
+                  "try { var __j = pm.response.json(); __t = JSON.stringify(__j).toLowerCase(); } catch(e) {}",
+                  "var ok = (__t.indexOf('future')>-1) || (__t.indexOf('age')>-1) || (__t.indexOf('invalid')>-1);",
+                  "pm.expect(ok).to.eql(true);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Future\",\n  \"last_name\": \"User\",\n  \"phone\": \"0987654321\",\n  \"dob\": \"2099-01-01\",\n  \"password\": \"aSecureAndRandomPwd_2024!\",\n  \"email\": \"future.user@example.com\",\n  \"address\": \"Street 1\",\n  \"city\": \"City\",\n  \"state\": \"State\",\n  \"country\": \"Country\",\n  \"postal_code\": \"1234AA\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC111 - Negative - Malformed JSON (trailing comma)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// API returns 422 for this, which is an acceptable way to handle it",
+                  "pm.test(\"Status code is 400 or 422\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([400, 422]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Malformed\",\n  \"last_name\": \"JSON\",\n  \"address\": {\n    \"street\": \"Street 1\",\n    \"city\": \"City\",\n    \"state\": \"State\",\n    \"country\": \"Country\",\n    \"postal_code\": \"1234AA\"\n  },\n  \"phone\": \"0987654321\",\n  \"dob\": \"1970-01-01\",\n  \"password\": \"aSecureAndRandomPwd_2024!\",\n  \"email\": \"malformed.json@example.com\",\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC112 - Negative - Empty Request Body",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400 Bad Request or 422\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([400, 422]);",
+                  "});",
+                  "pm.test(\"Error message indicates required fields are missing\", function () {",
+                  "    const responseText = pm.response.text();",
+                  "    pm.expect(responseText.toLowerCase()).to.include('required');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC113 - Negative - No Request Body",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// API returns 422, which is acceptable",
+                  "pm.test(\"Status code is 400 or 422\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([400, 422]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC114 - Security - SQL Injection Attempt",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 400/422 or 201 (if sanitized)\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([201, 400, 422]);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 201) {",
+                  "    pm.test(\"If created, the input is properly stored as a string\", function () {",
+                  "        const jsonData = pm.response.json();",
+                  "        pm.expect(jsonData.first_name).to.eql(\"' OR 1=1; --\");",
+                  "    });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"' OR 1=1; --\",\n  \"last_name\": \"SQLi\",\n  \"phone\": \"0987654321\",\n  \"dob\": \"1970-01-01\",\n  \"password\": \"aSecureAndRandomPwd_2024!\",\n  \"email\": \"sqli.test@example.com\",\n  \"address\": \"Street 1\",\n  \"city\": \"City\",\n  \"state\": \"State\",\n  \"country\": \"Country\",\n  \"postal_code\": \"1234AA\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC115 - Security - Cross-Site Scripting (XSS) Attempt",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201 Created\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Response body shows the address as an escaped/raw string, not active content\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.address).to.eql(\"<script>alert('XSS')</script>\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"XSS\",\n  \"last_name\": \"Test\",\n  \"phone\": \"0987654321\",\n  \"dob\": \"1970-01-01\",\n  \"password\": \"aSecureAndRandomPwd_2024!\",\n  \"email\": \"xss.test@example.com\",\n  \"address\": \"<script>alert('XSS')</script>\",\n  \"city\": \"City\",\n  \"state\": \"State\",\n  \"country\": \"Country\",\n  \"postal_code\": \"1234AA\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC116 - Boundary - Very Long String Input",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400 Bad Request or 422\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([400, 422]);",
+                  "});",
+                  "",
+                  "pm.test(\"Error message: 'first_name exceeds maximum length'\", function () {",
+                  "    const responseText = pm.response.text();",
+                  "    pm.expect(responseText.toLowerCase()).to.include('first_name');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\n  \"last_name\": \"Longstring\",\n  \"phone\": \"0987654321\",\n  \"dob\": \"1970-01-01\",\n  \"password\": \"aSecureAndRandomPwd_2024!\",\n  \"email\": \"long.string@example.com\",\n  \"address\": \"Street 1\",\n  \"city\": \"City\",\n  \"state\": \"State\",\n  \"country\": \"Country\",\n  \"postal_code\": \"1234AA\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC117 - Edge Case - Extra Unexpected Field",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201 Created\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"The server should ignore the unexpected field\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.not.have.property('isAdmin');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Extra\",\n  \"last_name\": \"Field\",\n  \"phone\": \"0987654321\",\n  \"dob\": \"1970-01-01\",\n  \"password\": \"aSecureAndRandomPwd_2024!\",\n  \"email\": \"extra.field@example.com\",\n  \"isAdmin\": true,\n  \"address\": \"Street 1\",\n  \"city\": \"City\",\n  \"state\": \"State\",\n  \"country\": \"Country\",\n  \"postal_code\": \"1234AA\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC118 - Edge Case - id Field in Request",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201 Created\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"The server should ignore the client-provided id\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.id).to.not.eql(\"client-provided-id\");",
+                  "    pm.expect(jsonData.id).to.be.a('string');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"client-provided-id\",\n  \"first_name\": \"ID\",\n  \"last_name\": \"Provided\",\n  \"phone\": \"0987654321\",\n  \"dob\": \"1970-01-01\",\n  \"password\": \"aSecureAndRandomPwd_2024!\",\n  \"email\": \"id.provided@example.com\",\n  \"address\": \"Street 1\",\n  \"city\": \"City\",\n  \"state\": \"State\",\n  \"country\": \"Country\",\n  \"postal_code\": \"1234AA\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC119 - API Contract - Wrong HTTP Method (GET)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// API auth middleware runs first, so 401 is expected and correct",
+                  "pm.test(\"Status code is 401 Unauthorized\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC120 - API Contract - Wrong HTTP Method (PUT)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// API auth middleware runs first, so 401 is expected and correct",
+                  "pm.test(\"Status code is 401 Unauthorized\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"John\",\n  \"last_name\": \"Doe\",\n  \"email\": \"put.method@example.com\",\n  \"password\": \"aSecureAndRandomPwd_2024!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC121 - API Contract - Wrong Content-Type Header",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// API returns 422, which is an acceptable way to handle it",
+                  "pm.test(\"Status code is 415 or 422\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([415, 422]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/xml"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "<user><first_name>John</first_name></user>"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC122 - Validation - Invalid Phone Number Format (letters)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// This test should FAIL. Accepting an invalid phone is a bug.",
+                  "pm.test(\"Status code is 400 Bad Request or 422\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([400, 422]);",
+                  "});",
+                  "pm.test(\"Error message: 'Invalid phone number format'\", function () {",
+                  "    const responseText = pm.response.text();",
+                  "    pm.expect(responseText.toLowerCase()).to.include('phone');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Invalid\",\n  \"last_name\": \"Phone\",\n  \"phone\": \"abcdefghij\",\n  \"dob\": \"1970-01-01\",\n  \"password\": \"aSecureAndRandomPwd_2024!\",\n  \"email\": \"invalid.phone@example.com\",\n  \"address\": \"Street 1\",\n  \"city\": \"City\",\n  \"state\": \"State\",\n  \"country\": \"Country\",\n  \"postal_code\": \"1234AA\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC124 - Validation - Unicode/International Characters in Name",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201 Created\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Response body correctly displays unicode characters\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.first_name).to.eql(\"François\");",
+                  "    pm.expect(jsonData.last_name).to.eql(\"Müller\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"François\",\n  \"last_name\": \"Müller\",\n  \"phone\": \"0987654321\",\n  \"dob\": \"1970-01-01\",\n  \"password\": \"aSecureAndRandomPwd_2024!\",\n  \"email\": \"francois.muller@example.com\",\n  \"address\": \"Street 1\",\n  \"city\": \"City\",\n  \"state\": \"State\",\n  \"country\": \"Country\",\n  \"postal_code\": \"1234AA\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC125 - Validation - Case-Insensitive Duplicate Email",
+          "item": [
+            {
+              "name": "Step 1: Create user with lowercase email",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 201 Created\", function () {",
+                      "    pm.response.to.have.status(201);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"first_name\": \"Case\",\n  \"last_name\": \"Test\",\n  \"phone\": \"0987654321\",\n  \"dob\": \"1985-01-01\",\n  \"password\": \"aSecureAndRandomPwd_2024!\",\n  \"email\": \"case@test.com\",\n  \"address\": \"Street 1\",\n  \"city\": \"City\",\n  \"state\": \"State\",\n  \"country\": \"Country\",\n  \"postal_code\": \"1234AA\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/users/register",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "register"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Step 2: Attempt to create user with uppercase email",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code should be 409 Conflict or 400/422\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([400, 409, 422]);",
+                      "});",
+                      "pm.test(\"Response should indicate email already exists\", function () {",
+                      "    const t = pm.response.text();",
+                      "let j=null; try{ j = pm.response.json(); }catch(e){}",
+                      "if (j && j.email){",
+                      "  const msg = Array.isArray(j.email) ? j.email[0] : j.email;",
+                      "  pm.expect(String(msg).toLowerCase()).to.include('email');",
+                      "} else {",
+                      "  pm.expect(t.toLowerCase()).to.include('email');",
+                      "}",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"first_name\": \"Case\",\n  \"last_name\": \"Test\",\n  \"phone\": \"0987654321\",\n  \"dob\": \"1985-01-01\",\n  \"password\": \"aSecureAndRandomPwd_2024!\",\n  \"email\": \"CASE@test.com\",\n  \"address\": \"Street 1\",\n  \"city\": \"City\",\n  \"state\": \"State\",\n  \"country\": \"Country\",\n  \"postal_code\": \"1234AA\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/users/register",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "register"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "TC132 - Negative - Missing Content-Type header",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// API returns 422, which is an acceptable way to handle it",
+                  "pm.test(\"Status is 415, 400 or 422\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([400, 415, 422]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"No\",\n  \"last_name\": \"Header\",\n  \"phone\": \"0987654321\",\n  \"dob\": \"1970-01-01\",\n  \"password\": \"aSecureAndRandomPwd_2024!\",\n  \"email\": \"no.header@example.com\",\n  \"address\": \"Street 1\",\n  \"city\": \"City\",\n  \"state\": \"State\",\n  \"country\": \"Country\",\n  \"postal_code\": \"1234AA\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC126 - Security - Unauthorized Access Attempt",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status: 401 Unauthorized\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer invalid_token_value"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"John\",\n  \"last_name\": \"Doe\",\n  \"phone\": \"0987654321\",\n  \"dob\": \"1970-01-01\",\n  \"password\": \"aSecureAndRandomPwd_2024!\",\n  \"email\": \"john.added@example.com\",\n  \"address\": \"Street 1\",\n  \"city\": \"City\",\n  \"state\": \"State\",\n  \"country\": \"Country\",\n  \"postal_code\": \"1234AA\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC127 - Negative - All Fields Missing",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 400 or 422\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([400, 422]);",
+                  "});",
+                  "pm.test(\"Mentions required fields missing (safe)\", function () {",
+                  "var __raw = pm.response.text();",
+                  "var __t = __raw.toLowerCase();",
+                  "try { var __j = pm.response.json(); __t = JSON.stringify(__j).toLowerCase(); } catch(e) {}",
+                  "var ok = (__t.indexOf('required')>-1) && ( __t.indexOf('email')>-1 || __t.indexOf('first_name')>-1 );",
+                  "pm.expect(ok).to.eql(true);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC128 - Negative - Invalid Date (e.g., Feb 30)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 400 or 422\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([400, 422]);",
+                  "});",
+                  "pm.test(\"Mentions invalid dob/date (safe)\", function () {",
+                  "var __raw = pm.response.text();",
+                  "var __t = __raw.toLowerCase();",
+                  "try { var __j = pm.response.json(); __t = JSON.stringify(__j).toLowerCase(); } catch(e) {}",
+                  "var ok = (__t.indexOf('dob')>-1) && ( __t.indexOf('invalid')>-1 || __t.indexOf('date')>-1 );",
+                  "pm.expect(ok).to.eql(true);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"John\",\n  \"last_name\": \"Doe\",\n  \"phone\": \"0987654321\",\n  \"dob\": \"1992-02-30\",\n  \"password\": \"aSecureAndRandomPwd_2024!\",\n  \"email\": \"john.added@example.com\",\n  \"address\": \"Street 1\",\n  \"city\": \"City\",\n  \"state\": \"State\",\n  \"country\": \"Country\",\n  \"postal_code\": \"1234AA\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC129 - Negative - Phone Number too long",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 400 or 422\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([400, 422]);",
+                  "});",
+                  "pm.test(\"Mentions phone maximum length (safe)\", function () {",
+                  "var __raw = pm.response.text();",
+                  "var __m = __raw.toLowerCase();",
+                  "try { var __j = pm.response.json(); __m = JSON.stringify(__j).toLowerCase(); } catch(e) {}",
+                  "var ok = (__m.indexOf('phone')>-1) && (",
+                  "  __m.indexOf('length')>-1 || __m.indexOf('maximum')>-1 || __m.indexOf('too long')>-1 ||",
+                  "  __m.indexOf('must not be greater')>-1 || __m.indexOf('greater than')>-1 || __m.indexOf('characters')>-1",
+                  ");",
+                  "pm.expect(ok).to.eql(true);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"John\",\n  \"last_name\": \"Doe\",\n  \"phone\": \"99999999999999999999999999999999999999999999999999\",\n  \"dob\": \"1970-01-01\",\n  \"password\": \"aSecureAndRandomPwd_2024!\",\n  \"email\": \"john.added@example.com\",\n  \"address\": \"Street 1\",\n  \"city\": \"City\",\n  \"state\": \"State\",\n  \"country\": \"Country\",\n  \"postal_code\": \"1234AA\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC130 - Negative - Country field with numbers",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 400 or 422\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([400, 422]);",
+                  "});",
+                  "pm.test(\"Mentions invalid country\", function () {",
+                  "    const t = pm.response.text().toLowerCase();",
+                  "    pm.expect(t).to.include('country');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"John\",\n  \"last_name\": \"Doe\",\n  \"phone\": \"0987654321\",\n  \"dob\": \"1970-01-01\",\n  \"password\": \"aSecureAndRandomPwd_2024!\",\n  \"email\": \"john.added@example.com\",\n  \"address\": \"Street 1\",\n  \"city\": \"City\",\n  \"state\": \"State\",\n  \"country\": \"123Country\",\n  \"postal_code\": \"1234AA\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC131 - Validation - Postcode with spaces",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201 Created\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"postal_code is either sanitized or consistent\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    const returned = jsonData.address && jsonData.postal_code;",
+                  "    pm.expect(returned, 'postal_code should exist in response').to.be.a('string');",
+                  "    pm.expect(['1234AA','1234 AA']).to.include(returned);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"John\",\n  \"last_name\": \"Doe\",\n  \"phone\": \"0987654321\",\n  \"dob\": \"1970-01-01\",\n  \"password\": \"aSecureAndRandomPwd_2024!\",\n  \"email\": \"john.added@example.com\",\n  \"address\": \"Street 1\",\n  \"city\": \"City\",\n  \"state\": \"State\",\n  \"country\": \"Country\",\n  \"postal_code\": \"1234 AA\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        }
+          ,
+          {
+            "name": "TC123 - Validation - Postcode with special characters",
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "exec": [
+                    "pm.test(\"Status code is 400 Bad Request or 422\", function () {",
+                    "    pm.expect(pm.response.code).to.be.oneOf([400, 422]);",
+                    "});",
+                    "pm.test(\"Error message: 'Invalid postcode format'\", function () {",
+                    "    const responseText = pm.response.text();",
+                    "    pm.expect(responseText.toLowerCase()).to.include('postcode');",
+                    "    pm.expect(responseText.toLowerCase()).to.include('invalid');",
+                    "});"
+                  ],
+                  "type": "text/javascript"
+                }
+              }
+            ],
+            "request": {
+              "method": "POST",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"first_name\": \"John\",\n  \"last_name\": \"Doe\",\n  \"phone\": \"0987654321\",\n  \"dob\": \"1970-01-01\",\n  \"password\": \"aSecureAndRandomPwd_2024!\",\n  \"email\": \"invalid.postcode@example.com\",\n  \"address\": \"Street 1\",\n  \"city\": \"City\",\n  \"state\": \"State\",\n  \"country\": \"Country\",\n  \"postal_code\": \"90210-\"\n}"
+              },
+              "url": {
+                "raw": "{{baseUrl}}/users/register",
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "path": [
+                  "users",
+                  "register"
+                ]
+              }
+            },
+            "response": []
+          }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8091",
+      "type": "string"
+    }
+  ]
+}

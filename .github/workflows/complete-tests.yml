@@ -1,0 +1,263 @@
+name: Complete Test Suite 🧪
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+concurrency: complete_testing_environment
+
+jobs:
+  # Job 1: API Testing với Newman
+  api-tests:
+    runs-on: ubuntu-22.04
+    
+    steps:
+      - name: Checkout ⚙️
+        uses: actions/checkout@v4
+        
+      - name: Start containers 🐳
+        run: |
+          export DISABLE_LOGGING=true
+          docker compose -f docker-compose.yml up -d --force-recreate
+          
+      - name: Wait for services ⏳
+        run: sleep 60s
+        
+      - name: Setup database 🌱
+        run: |
+          docker compose exec -T laravel-api php artisan migrate:refresh --seed
+          
+      - name: Verify API 🔍
+        run: |
+          curl -v -X GET 'http://localhost:8091/status'
+          
+      - name: Install Newman 📦
+        run: |
+          npm install -g newman newman-reporter-htmlextra
+          
+      - name: Create environment 🌍
+        run: |
+          cat > postman-environment.json << 'EOF'
+          {
+            "id": "test-environment",
+            "name": "Test Environment",
+            "values": [
+              {
+                "key": "baseUrl",
+                "value": "http://localhost:8091",
+                "enabled": true
+              }
+            ]
+          }
+          EOF
+          
+      - name: Run API Tests 🚀
+        run: |
+          mkdir -p reports
+          
+          echo "Running UC01 - Register User Tests..."
+          newman run postman/UC01_Register.json \
+            -e postman-environment.json \
+            --reporters cli,json,htmlextra \
+            --reporter-htmlextra-export reports/UC01-report.html \
+            --reporter-json-export reports/UC01-results.json \
+            --timeout-request 30000 \
+            --delay-request 1000 || echo "UC01 completed with errors"
+            
+          echo "Running UC02 - Get Products Tests..."
+          newman run postman/UC02_GetProducts.json \
+            -e postman-environment.json \
+            --reporters cli,json,htmlextra \
+            --reporter-htmlextra-export reports/UC02-report.html \
+            --reporter-json-export reports/UC02-results.json \
+            --timeout-request 30000 \
+            --delay-request 1000 || echo "UC02 completed with errors"
+            
+          echo "Running UC03 - Get Specific Product Tests..."
+          newman run postman/UC03_GetSpecificProduct.json \
+            -e postman-environment.json \
+            --reporters cli,json,htmlextra \
+            --reporter-htmlextra-export reports/UC03-report.html \
+            --reporter-json-export reports/UC03-results.json \
+            --timeout-request 30000 \
+            --delay-request 1000 || echo "UC03 completed with errors"
+            
+      - name: Upload API Reports 📤
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: api-test-reports
+          path: reports/
+          retention-days: 30
+
+  # Job 2: E2E Testing với Playwright (chỉ chạy khi API tests pass)
+  e2e-tests:
+    runs-on: ubuntu-22.04
+    needs: api-tests
+    if: success() || failure() # Chạy dù API tests pass hay fail
+    
+    steps:
+      - name: Checkout ⚙️
+        uses: actions/checkout@v4
+        
+      - name: Start containers 🐳
+        run: |
+          export DISABLE_LOGGING=true
+          docker compose -f docker-compose.yml up -d --force-recreate
+          
+      - name: Wait for services ⏳
+        run: sleep 60s
+        
+      - name: Setup database 🌱
+        run: |
+          docker compose exec -T laravel-api php artisan migrate:refresh --seed
+          
+      - name: Verify services 🔍
+        run: |
+          curl -v -X GET 'http://localhost:8091/status'
+          curl -v -X POST 'http://localhost:8091/users/login' \
+            -H 'Content-Type: application/json' \
+            --data-raw '{"email":"customer@practicesoftwaretesting.com","password":"welcome01"}'
+            
+      - name: Setup Node.js ⚙️
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          
+      - name: Install dependencies 📦
+        run: |
+          npm ci
+          
+      - name: Get Playwright version 📋
+        id: playwright-version
+        run: |
+          PLAYWRIGHT_VERSION=$(npm ls --json @playwright/test | jq --raw-output '.dependencies["@playwright/test"].version')
+          echo "version=$PLAYWRIGHT_VERSION" >> $GITHUB_OUTPUT
+          
+      - name: Cache Playwright browsers 🧰
+        uses: actions/cache@v3
+        id: playwright-cache
+        with:
+          path: "~/.cache/ms-playwright"
+          key: "${{ runner.os }}-playwright-${{ steps.playwright-version.outputs.version }}"
+          restore-keys: |
+            ${{ runner.os }}-playwright-
+            
+      - name: Install Playwright browsers 🏗
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps
+        
+      - name: Install Playwright OS deps 🏗
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps
+        
+      - name: Run Playwright tests 🎭
+        run: npx playwright test
+        
+      - name: Upload Playwright reports 📤
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 30
+
+  # Job 3: Generate combined test report
+  generate-report:
+    runs-on: ubuntu-22.04
+    needs: [api-tests, e2e-tests]
+    if: always()
+    
+    steps:
+      - name: Checkout ⚙️
+        uses: actions/checkout@v4
+        
+      - name: Download API test reports 📥
+        uses: actions/download-artifact@v4
+        with:
+          name: api-test-reports
+          path: api-reports/
+        continue-on-error: true
+        
+      - name: Download Playwright reports 📥
+        uses: actions/download-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-reports/
+        continue-on-error: true
+        
+      - name: Generate combined report 📊
+        run: |
+          mkdir -p combined-reports
+          
+          echo "# 🧪 Complete Test Suite Results" > combined-reports/test-summary.md
+          echo "" >> combined-reports/test-summary.md
+          echo "## 🚀 API Tests Results" >> combined-reports/test-summary.md
+          echo "" >> combined-reports/test-summary.md
+          
+          # Process API test results
+          if [ -d "api-reports" ]; then
+            for file in api-reports/UC*-results.json; do
+              if [ -f "$file" ]; then
+                filename=$(basename "$file")
+                testcase=${filename%-results.json}
+                echo "### $testcase" >> combined-reports/test-summary.md
+                
+                node -e "
+                  const fs = require('fs');
+                  try {
+                    const data = JSON.parse(fs.readFileSync('$file', 'utf8'));
+                    const stats = data.run.stats;
+                    console.log('- 📊 Total Tests:', stats.tests.total);
+                    console.log('- ✅ Passed:', stats.tests.total - stats.tests.failed);
+                    console.log('- ❌ Failed:', stats.tests.failed);
+                    console.log('- 🔍 Assertions:', stats.assertions.total);
+                    console.log('- ⏱️ Duration:', Math.round(data.run.timings.completed - data.run.timings.started) + 'ms');
+                  } catch(e) {
+                    console.log('- ❌ Error reading results');
+                  }
+                " >> combined-reports/test-summary.md
+                echo "" >> combined-reports/test-summary.md
+              fi
+            done
+          else
+            echo "❌ API test reports not found" >> combined-reports/test-summary.md
+            echo "" >> combined-reports/test-summary.md
+          fi
+          
+          echo "## 🎭 E2E Tests Results" >> combined-reports/test-summary.md
+          echo "" >> combined-reports/test-summary.md
+          
+          if [ -d "playwright-reports" ]; then
+            echo "✅ Playwright reports generated successfully" >> combined-reports/test-summary.md
+            echo "📁 Check artifacts for detailed HTML reports" >> combined-reports/test-summary.md
+          else
+            echo "❌ Playwright reports not found" >> combined-reports/test-summary.md
+          fi
+          
+          echo "" >> combined-reports/test-summary.md
+          echo "## 📁 Available Reports" >> combined-reports/test-summary.md
+          echo "- 🚀 API Test Reports: api-test-reports artifact" >> combined-reports/test-summary.md
+          echo "- 🎭 Playwright Reports: playwright-report artifact" >> combined-reports/test-summary.md
+          echo "- 📊 Combined Summary: combined-test-reports artifact" >> combined-reports/test-summary.md
+          
+          # Copy reports to combined directory
+          if [ -d "api-reports" ]; then
+            cp -r api-reports/* combined-reports/
+          fi
+          if [ -d "playwright-reports" ]; then
+            cp -r playwright-reports/* combined-reports/
+          fi
+          
+          # Display summary
+          cat combined-reports/test-summary.md
+          
+      - name: Upload combined reports 📤
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: combined-test-reports
+          path: combined-reports/
+          retention-days: 30

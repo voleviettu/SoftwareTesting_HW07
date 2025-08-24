@@ -1,0 +1,319 @@
+name: Sprint5-With-Bugs API Testing 🐛
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'sprint5-with-bugs/**'
+      - 'postman/**'
+      - '.github/workflows/sprint5-bugs-api-tests.yml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'sprint5-with-bugs/**'
+      - 'postman/**'
+  workflow_dispatch:
+    inputs:
+      test_mode:
+        description: 'Test Mode'
+        required: true
+        default: 'bug-discovery'
+        type: choice
+        options:
+        - bug-discovery
+        - regression
+        - full-suite
+
+concurrency: sprint5-bugs-testing
+
+jobs:
+  setup-environment:
+    runs-on: ubuntu-22.04
+    outputs:
+      api-url: ${{ steps.setup.outputs.api-url }}
+      ui-url: ${{ steps.setup.outputs.ui-url }}
+    
+    steps:
+      - name: Checkout ⚙️
+        uses: actions/checkout@v4
+        
+      - name: Setup environment 🌍
+        id: setup
+        run: |
+          echo "api-url=http://localhost:8092" >> $GITHUB_OUTPUT
+          echo "ui-url=http://localhost:8093" >> $GITHUB_OUTPUT
+          
+      - name: Start Sprint5-With-Bugs containers 🐳
+        run: |
+          # Copy docker-compose and modify ports to avoid conflicts
+          cp docker-compose.yml docker-compose-bugs.yml
+          
+          # Modify ports for sprint5-with-bugs to avoid conflicts with main app
+          sed -i 's/8090:8090/8092:8090/g' docker-compose-bugs.yml
+          sed -i 's/8091:80/8093:80/g' docker-compose-bugs.yml
+          sed -i 's/3306:3306/3307:3306/g' docker-compose-bugs.yml
+          
+          # Start with modified compose file
+          export DISABLE_LOGGING=true
+          docker compose -f docker-compose-bugs.yml up -d --force-recreate
+          
+      - name: Wait for services ⏳
+        run: |
+          echo "Waiting for sprint5-with-bugs services to start..."
+          sleep 90s
+          
+      - name: Setup sprint5-with-bugs database 🌱
+        run: |
+          # Setup database for sprint5-with-bugs
+          docker compose -f docker-compose-bugs.yml exec -T laravel-api php artisan migrate:refresh --seed
+          
+      - name: Verify sprint5-with-bugs API 🔍
+        run: |
+          echo "Checking sprint5-with-bugs API at http://localhost:8093..."
+          curl -v -X GET 'http://localhost:8093/status' || echo "API status check completed"
+          
+      - name: Test basic endpoints 🧪
+        run: |
+          echo "Testing basic endpoints..."
+          curl -v -X GET 'http://localhost:8093/products' || echo "Products endpoint test completed"
+          curl -v -X POST 'http://localhost:8093/users/login' \
+            -H 'Content-Type: application/json' \
+            --data-raw '{"email":"customer@practicesoftwaretesting.com","password":"welcome01"}' || echo "Login test completed"
+
+  bug-discovery-tests:
+    runs-on: ubuntu-22.04
+    needs: setup-environment
+    if: github.event.inputs.test_mode == 'bug-discovery' || github.event.inputs.test_mode == '' || github.event_name != 'workflow_dispatch'
+    
+    steps:
+      - name: Checkout ⚙️
+        uses: actions/checkout@v4
+        
+      - name: Start Sprint5-With-Bugs containers 🐳
+        run: |
+          cp docker-compose.yml docker-compose-bugs.yml
+          sed -i 's/8090:8090/8092:8090/g' docker-compose-bugs.yml
+          sed -i 's/8091:80/8093:80/g' docker-compose-bugs.yml
+          sed -i 's/3306:3306/3307:3306/g' docker-compose-bugs.yml
+          export DISABLE_LOGGING=true
+          docker compose -f docker-compose-bugs.yml up -d --force-recreate
+          sleep 90s
+          docker compose -f docker-compose-bugs.yml exec -T laravel-api php artisan migrate:refresh --seed
+          
+      - name: Install Newman 📦
+        run: |
+          npm install -g newman newman-reporter-htmlextra
+          
+      - name: Create bug-discovery environment 🌍
+        run: |
+          mkdir -p bug-discovery-reports
+          cat > sprint5-bugs-environment.json << 'EOF'
+          {
+            "id": "sprint5-bugs-environment",
+            "name": "Sprint5 With Bugs Environment",
+            "values": [
+              {
+                "key": "baseUrl", 
+                "value": "http://localhost:8093",
+                "enabled": true
+              },
+              {
+                "key": "bugTestingMode",
+                "value": "discovery",
+                "enabled": true
+              }
+            ]
+          }
+          EOF
+          
+      - name: Run Bug Discovery API Tests 🐛
+        run: |
+          echo "🔍 Running API tests in bug discovery mode..."
+          
+          # Run with more aggressive timeouts to catch hanging requests
+          # Run with detailed reporting to capture bug behaviors
+          
+          echo "Testing UC01 - User Registration (expect bugs)..."
+          newman run postman/UC01_Register.json \
+            -e sprint5-bugs-environment.json \
+            --reporters cli,json,htmlextra \
+            --reporter-htmlextra-export bug-discovery-reports/UC01-bugs-report.html \
+            --reporter-json-export bug-discovery-reports/UC01-bugs-results.json \
+            --reporter-htmlextra-title "UC01 Bug Discovery - User Registration" \
+            --reporter-htmlextra-logs \
+            --timeout-request 10000 \
+            --delay-request 500 \
+            --bail false || echo "UC01 bug discovery completed (bugs expected)"
+            
+          echo "Testing UC02 - Get Products (expect bugs)..."
+          newman run postman/UC02_GetProducts.json \
+            -e sprint5-bugs-environment.json \
+            --reporters cli,json,htmlextra \
+            --reporter-htmlextra-export bug-discovery-reports/UC02-bugs-report.html \
+            --reporter-json-export bug-discovery-reports/UC02-bugs-results.json \
+            --reporter-htmlextra-title "UC02 Bug Discovery - Get Products" \
+            --reporter-htmlextra-logs \
+            --timeout-request 10000 \
+            --delay-request 500 \
+            --bail false || echo "UC02 bug discovery completed (bugs expected)"
+            
+          echo "Testing UC03 - Get Specific Product (expect bugs)..."
+          newman run postman/UC03_GetSpecificProduct.json \
+            -e sprint5-bugs-environment.json \
+            --reporters cli,json,htmlextra \
+            --reporter-htmlextra-export bug-discovery-reports/UC03-bugs-report.html \
+            --reporter-json-export bug-discovery-reports/UC03-bugs-results.json \
+            --reporter-htmlextra-title "UC03 Bug Discovery - Get Specific Product" \
+            --reporter-htmlextra-logs \
+            --timeout-request 10000 \
+            --delay-request 500 \
+            --bail false || echo "UC03 bug discovery completed (bugs expected)"
+        continue-on-error: true
+        
+      - name: Analyze Bug Patterns 📊
+        run: |
+          echo "🔍 Analyzing discovered bugs and patterns..."
+          
+          cat > bug-discovery-reports/bug-analysis.md << 'EOF'
+          # 🐛 Sprint5-With-Bugs API Testing - Bug Discovery Report
+          
+          **Testing Mode:** Bug Discovery  
+          **Environment:** Sprint5-With-Bugs  
+          **Base URL:** http://localhost:8093  
+          **Test Date:** $(date)
+          
+          ## 📋 Test Results Summary
+          
+          > **Note:** This sprint intentionally contains 40+ bugs for exploratory testing demonstration.
+          > Failed tests are EXPECTED and indicate successful bug discovery.
+          
+          EOF
+          
+          # Analyze each test result
+          for result_file in bug-discovery-reports/UC*-bugs-results.json; do
+            if [ -f "$result_file" ]; then
+              collection_name=$(basename "$result_file" -bugs-results.json)
+              echo "### $collection_name Bug Discovery" >> bug-discovery-reports/bug-analysis.md
+              
+              node -e "
+                const fs = require('fs');
+                try {
+                  const data = JSON.parse(fs.readFileSync('$result_file', 'utf8'));
+                  const stats = data.run.stats;
+                  const failures = data.run.failures || [];
+                  const executions = data.run.executions || [];
+                  
+                  console.log('#### Test Statistics');
+                  console.log('- 📊 Total Tests: ' + stats.tests.total);
+                  console.log('- ✅ Passed: ' + (stats.tests.total - stats.tests.failed));
+                  console.log('- 🐛 Failed (Bugs Found): ' + stats.tests.failed);
+                  console.log('- 🔍 Assertions: ' + stats.assertions.total + ' (' + stats.assertions.failed + ' failed)');
+                  console.log('- ⏱️ Duration: ' + Math.round(data.run.timings.completed - data.run.timings.started) + 'ms');
+                  console.log('');
+                  
+                  if (failures.length > 0) {
+                    console.log('#### 🐛 Discovered Bugs/Issues:');
+                    failures.forEach((failure, index) => {
+                      const testName = failure.error.test || failure.error.name || 'Unknown Test';
+                      const errorMsg = failure.error.message || 'No error message';
+                      console.log((index + 1) + '. **' + testName + '**');
+                      console.log('   - Error: \`' + errorMsg.replace(/\`/g, '') + '\`');
+                      if (failure.source) {
+                        console.log('   - Source: ' + failure.source.name);
+                      }
+                      console.log('');
+                    });
+                  } else {
+                    console.log('#### ✅ No bugs found in this collection (unexpected for sprint5-with-bugs)');
+                  }
+                  console.log('');
+                } catch(e) {
+                  console.log('❌ Error analyzing results for $collection_name: ' + e.message);
+                  console.log('');
+                }
+              " >> bug-discovery-reports/bug-analysis.md
+            fi
+          done
+          
+          cat >> bug-discovery-reports/bug-analysis.md << 'EOF'
+          ## 🎯 Exploratory Testing Notes
+          
+          This automated API testing is part of a larger exploratory testing strategy:
+          
+          ### 🔍 Bug Discovery Strategy:
+          1. **Automated API Testing** - This workflow (current)
+          2. **Manual Exploratory Testing** - Using testing tours
+          3. **User Story Based Testing** - Based on defined user stories
+          4. **Session-Based Testing** - Structured exploratory sessions
+          
+          ### 📝 Recommended Next Steps:
+          1. Review failed API tests to understand bug patterns
+          2. Conduct manual exploratory testing sessions
+          3. Document bugs found in test sessions
+          4. Correlate API bugs with UI/UX issues
+          5. Prioritize bugs for demonstration purposes
+          
+          ### 🔗 Related Artifacts:
+          - HTML Reports: Available in workflow artifacts
+          - Test Sessions: `/testSessions/` directory
+          - User Stories: `/userStories/` directory
+          - Bug Reports: This analysis document
+          
+          ---
+          **Generated by Sprint5-With-Bugs API Testing Workflow**
+          EOF
+          
+          echo "📊 Bug analysis complete!"
+          cat bug-discovery-reports/bug-analysis.md
+          
+      - name: Upload Bug Discovery Reports 📤
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sprint5-bugs-discovery-reports
+          path: bug-discovery-reports/
+          retention-days: 30
+          
+      - name: Summary 📋
+        run: |
+          echo "🎉 Sprint5-With-Bugs API Testing Complete!"
+          echo ""
+          echo "📊 Results:"
+          echo "- Bug discovery reports generated"
+          echo "- API test results captured"
+          echo "- Analysis document created"
+          echo ""
+          echo "🔍 Next Steps:"
+          echo "1. Download and review bug discovery reports"
+          echo "2. Use findings for exploratory testing sessions"
+          echo "3. Document bugs in test sessions"
+          echo "4. Demonstrate bug patterns in training"
+
+  regression-tests:
+    runs-on: ubuntu-22.04
+    needs: setup-environment
+    if: github.event.inputs.test_mode == 'regression'
+    
+    steps:
+      - name: Checkout ⚙️
+        uses: actions/checkout@v4
+        
+      - name: Run Regression Tests 🔄
+        run: |
+          echo "🔄 Running regression tests to verify known bugs..."
+          echo "This would run a subset of tests to verify known bug patterns"
+          echo "Implementation: Run specific test cases that should fail consistently"
+
+  full-suite-tests:
+    runs-on: ubuntu-22.04
+    needs: setup-environment  
+    if: github.event.inputs.test_mode == 'full-suite'
+    
+    steps:
+      - name: Checkout ⚙️
+        uses: actions/checkout@v4
+        
+      - name: Run Full Test Suite 🧪
+        run: |
+          echo "🧪 Running full test suite including both bug discovery and regression tests"
+          echo "This would run all available API tests against sprint5-with-bugs"

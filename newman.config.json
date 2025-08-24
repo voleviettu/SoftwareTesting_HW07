@@ -1,0 +1,103 @@
+{
+  "environments": {
+    "local": {
+      "id": "local-environment",
+      "name": "Local Development Environment",
+      "values": [
+        {
+          "key": "baseUrl",
+          "value": "http://localhost:8091",
+          "enabled": true
+        },
+        {
+          "key": "timeout",
+          "value": "30000",
+          "enabled": true
+        },
+        {
+          "key": "delay",
+          "value": "1000", 
+          "enabled": true
+        }
+      ]
+    },
+    "staging": {
+      "id": "staging-environment",
+      "name": "Staging Environment",
+      "values": [
+        {
+          "key": "baseUrl",
+          "value": "https://staging-api.practicesoftwaretesting.com",
+          "enabled": true
+        },
+        {
+          "key": "timeout",
+          "value": "30000",
+          "enabled": true
+        },
+        {
+          "key": "delay",
+          "value": "2000",
+          "enabled": true
+        }
+      ]
+    },
+    "production": {
+      "id": "production-environment", 
+      "name": "Production Environment",
+      "values": [
+        {
+          "key": "baseUrl",
+          "value": "https://api.practicesoftwaretesting.com",
+          "enabled": true
+        },
+        {
+          "key": "timeout",
+          "value": "30000",
+          "enabled": true
+        },
+        {
+          "key": "delay",
+          "value": "3000",
+          "enabled": true
+        }
+      ]
+    }
+  },
+  "newman": {
+    "reporters": ["cli", "json", "htmlextra"],
+    "timeout-request": 30000,
+    "delay-request": 1000,
+    "ignore-redirects": false,
+    "insecure": false,
+    "reporter-htmlextra-showOnlyFails": false,
+    "reporter-htmlextra-darkTheme": false,
+    "reporter-htmlextra-title": "API Test Report",
+    "reporter-htmlextra-titleSize": 4,
+    "reporter-htmlextra-logs": true,
+    "reporter-htmlextra-timestamp": true,
+    "reporter-htmlextra-omitRequestBodies": false,
+    "reporter-htmlextra-omitResponseBodies": false,
+    "reporter-htmlextra-hideRequestBody": [],
+    "reporter-htmlextra-hideResponseBody": [],
+    "reporter-htmlextra-showEnvironmentData": true,
+    "reporter-htmlextra-skipSensitiveData": true
+  },
+  "collections": [
+    {
+      "name": "UC01_Register",
+      "path": "postman/UC01_Register.json",
+      "description": "User Registration API Tests"
+    },
+    {
+      "name": "UC02_GetProducts", 
+      "path": "postman/UC02_GetProducts.json",
+      "description": "Get Products API Tests"
+    },
+    {
+      "name": "UC03_GetSpecificProduct",
+      "path": "postman/UC03_GetSpecificProduct.json", 
+      "description": "Get Specific Product API Tests"
+    }
+  ]
+}

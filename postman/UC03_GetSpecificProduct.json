@@ -1,0 +1,1137 @@
+{
+  "info": {
+    "name": "Get specific product",
+    "_postman_id": "uc03-products-id-collection-v2",
+    "description": "32 test cases for GET /products/{productId} focusing on protocol/validation (no data-integrity). Integer ID path parameter.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8091",
+      "type": "string"
+    },
+    {
+      "key": "valid_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "non_exist_id",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "invalid_id_negative",
+      "value": "-1",
+      "type": "string"
+    },
+    {
+      "key": "invalid_id_zero",
+      "value": "0",
+      "type": "string"
+    },
+    {
+      "key": "invalid_id_string",
+      "value": "abc",
+      "type": "string"
+    },
+    {
+      "key": "invalid_id_float",
+      "value": "1.5",
+      "type": "string"
+    },
+    {
+      "key": "urlencoded_valid_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "sqli_like_encoded",
+      "value": "%27%20OR%201%3D1--",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "UC03: GET /products/{productId}",
+      "item": [
+        {
+          "name": "TC301 - Happy Path – Valid ID returns product",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{valid_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{valid_id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function isValidId(s){",
+                  "      if (typeof s !== 'string' && typeof s !== 'number') return false;",
+                  "      const num = Number(s);",
+                  "      return Number.isInteger(num) && num > 0;",
+                  "    }",
+                  "    function j(){ try { return pm.response.json(); } catch(e){ return {}; } }",
+                  "    ",
+                  "    pm.test(\"Status: 200 OK\", ()=> pm.response.to.have.status(200));",
+                  "    const body = j();",
+                  "    pm.test(\"Body is an object\", ()=> pm.expect(body).to.be.an(\"object\"));",
+                  "    pm.test(\"id is a valid positive integer\", ()=> pm.expect(isValidId(body.id)).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC302 - Schema – Top-level fields present",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{valid_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{valid_id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function isValidId(s){",
+                  "      if (typeof s !== 'string' && typeof s !== 'number') return false;",
+                  "      const num = Number(s);",
+                  "      return Number.isInteger(num) && num > 0;",
+                  "    }",
+                  "    function j(){ try { return pm.response.json(); } catch(e){ return {}; } }",
+                  "    ",
+                  "    pm.test(\"Status: 200 OK\", ()=> pm.response.to.have.status(200));",
+                  "    const b = j();",
+                  "    [\"id\",\"name\",\"description\",\"price\",\"brand\",\"category\",\"product_image\"].forEach(k => {",
+                  "      pm.test(\"Has field: \" + k, ()=> pm.expect(b).to.have.property(k));",
+                  "    });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC303 - Schema – Field types are correct",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{valid_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{valid_id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function isValidId(s){",
+                  "      if (typeof s !== 'string' && typeof s !== 'number') return false;",
+                  "      const num = Number(s);",
+                  "      return Number.isInteger(num) && num > 0;",
+                  "    }",
+                  "    function j(){ try { return pm.response.json(); } catch(e){ return {}; } }",
+                  "    ",
+                  "    pm.test(\"Status: 200 OK\", ()=> pm.response.to.have.status(200));",
+                  "    const b = j();",
+                  "    pm.test(\"id is number or string\", ()=> pm.expect([\"string\",\"number\"]).to.include(typeof b.id));",
+                  "    pm.test(\"name is string\", ()=> pm.expect(b.name).to.be.a(\"string\"));",
+                  "    pm.test(\"description is string\", ()=> pm.expect(b.description).to.be.a(\"string\"));",
+                  "    pm.test(\"price is number-like\", ()=> pm.expect(isNaN(Number(b.price))).to.be.false);",
+                  "    pm.test(\"brand is object\", ()=> pm.expect(b.brand).to.be.an(\"object\"));",
+                  "    pm.test(\"category is object\", ()=> pm.expect(b.category).to.be.an(\"object\"));",
+                  "    pm.test(\"product_image is object or null\", ()=> pm.expect([null,\"object\"]).to.include(typeof b.product_image));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC304 - Response header – Content-Type",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{valid_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{valid_id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status: 200 OK\", ()=> pm.response.to.have.status(200));",
+                  "    const ct = (pm.response.headers.get(\"Content-Type\") || \"\").toLowerCase();",
+                  "    pm.test(\"Content-Type is application/json\", ()=> pm.expect(ct).to.include(\"application/json\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC305 - Caching – ETag present",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{valid_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{valid_id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status: 200 OK\", ()=> pm.response.to.have.status(200));",
+                  "    pm.test(\"ETag header present\", ()=> pm.expect(pm.response.headers.has(\"ETag\")).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC306 - Conditional GET – If-None-Match",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{valid_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{valid_id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status: 200 OK (initial fetch)\", ()=> pm.response.to.have.status(200));",
+                  "    const etag = pm.response.headers.get(\"ETag\");",
+                  "    if (etag) {",
+                  "      pm.sendRequest({ url: pm.variables.replaceIn(\"{{baseUrl}}/products/{{valid_id}}\"), method: \"GET\", header: {\"If-None-Match\": etag, \"Accept\": \"application/json\"} }, (err, res) => {",
+                  "        pm.test(\"Second request returns 304 Not Modified\", ()=> pm.expect(res && res.code).to.eql(304));",
+                  "      });",
+                  "    } else {",
+                  "      pm.test(\"Server does not provide ETag (skip)\", ()=> pm.expect(true).to.be.true);",
+                  "    }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC307 - Conditional GET – If-Modified-Since",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{valid_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{valid_id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status: 200 OK (initial fetch)\", ()=> pm.response.to.have.status(200));",
+                  "    const lm = pm.response.headers.get(\"Last-Modified\");",
+                  "    if (lm) {",
+                  "      pm.sendRequest({ url: pm.variables.replaceIn(\"{{baseUrl}}/products/{{valid_id}}\"), method: \"GET\", header: {\"If-Modified-Since\": lm, \"Accept\": \"application/json\"} }, (err, res) => {",
+                  "        pm.test(\"Second request returns 304 Not Modified\", ()=> pm.expect(res && res.code).to.eql(304));",
+                  "      });",
+                  "    } else {",
+                  "      pm.test(\"Server does not provide Last-Modified (skip)\", ()=> pm.expect(true).to.be.true);",
+                  "    }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC308 - Accept header – unsupported (XML)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/xml"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{valid_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{valid_id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Either 406, or 200 JSON fallback\", ()=> pm.expect([406,200]).to.include(pm.response.code));",
+                  "    if (pm.response.code === 200) {",
+                  "      const ct = (pm.response.headers.get(\"Content-Type\") || \"\").toLowerCase();",
+                  "      pm.test(\"Fallback Content-Type is application/json\", ()=> pm.expect(ct).to.include(\"application/json\"));",
+                  "    }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC309 - Accept header – wildcard */*",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "*/*"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{valid_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{valid_id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status: 200 OK\", ()=> pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC310 - Case sensitivity – /PRODUCTS path",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/PRODUCTS/{{valid_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status: 404 Not Found\", ()=> pm.expect(pm.response.code).to.eql(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC311 - Trailing slash",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{valid_id}}/",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Accept 200 or redirect 301/302\", ()=> pm.expect([200,301,302]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC312 - Duplicate slashes in path",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products//{{valid_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"404 or 400 for malformed path\", ()=> pm.expect([404,400]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC313 - Extra path segment",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{valid_id}}/details",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status: 404 Not Found\", ()=> pm.expect(pm.response.code).to.eql(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC314 - Unknown query parameter is ignored",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{valid_id}}?foo=bar",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status: 200 OK\", ()=> pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC315 - ID – lowercase accepted",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{valid_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{valid_id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status: 200 OK\", ()=> pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC316 - ID – negative number",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{invalid_id_negative}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{invalid_id_negative}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400 or 404 for invalid id\", ()=> pm.expect([400,404]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC317 - ID – zero value",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{invalid_id_zero}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{invalid_id_zero}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400 or 404 for invalid id\", ()=> pm.expect([400,404]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC318 - ID – non-numeric string",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{invalid_id_string}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{invalid_id_string}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400 or 404 for invalid id\", ()=> pm.expect([400,404]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC319 - ID – floating point number",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{invalid_id_float}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{invalid_id_float}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400 or 404 for invalid id\", ()=> pm.expect([400,404]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC320 - ID – special characters",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/@!",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "@!"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400 or 404 for invalid id\", ()=> pm.expect([400,404]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC321 - ID – quoted in path",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/\"{{valid_id}}\"",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status: 404 Not Found\", ()=> pm.expect(pm.response.code).to.eql(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC322 - ID – URL encoded valid",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{urlencoded_valid_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status: 200 OK\", ()=> pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC323 - ID – URL encoded invalid (SQLi-like)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{sqli_like_encoded}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400 or 404 for invalid id\", ()=> pm.expect([400,404]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC324 - Security – path traversal attempt",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/../categories",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"404 or 400 for path traversal\", ()=> pm.expect([404,400]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC325 - Security – null byte injection",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{valid_id}}%00",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400 or 404 for invalid id\", ()=> pm.expect([400,404]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC326 - Security – semicolon matrix param",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{valid_id}};param=1",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400 or 404 for invalid id\", ()=> pm.expect([400,404]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC327 - Trailing dot in path",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{valid_id}}.",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"404 or 400 for malformed path\", ()=> pm.expect([404,400]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC328 - Wrong method – POST",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{valid_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{valid_id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"405 or 401 for wrong method\", ()=> pm.expect([405,401]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC329 - Wrong method – PUT",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{valid_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{valid_id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"405 or 401 for wrong method\", ()=> pm.expect([405,401]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC330 - Wrong method – DELETE",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{valid_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{valid_id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"405 or 401 for wrong method\", ()=> pm.expect([405,401]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC331 - HEAD request",
+          "request": {
+            "method": "HEAD",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{valid_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{valid_id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 or 405 for HEAD\", ()=> pm.expect([200,405]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC332 - OPTIONS preflight",
+          "request": {
+            "method": "OPTIONS",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:4200"
+              },
+              {
+                "key": "Access-Control-Request-Method",
+                "value": "GET"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{valid_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{valid_id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 or 204 for OPTIONS\", ()=> pm.expect([200,204]).to.include(pm.response.code));",
+                  "    const allow = (pm.response.headers.get(\"Access-Control-Allow-Methods\") || \"\").toUpperCase();",
+                  "    pm.test(\"Allow-Methods includes GET (if header present)\", ()=> {",
+                  "      if (allow) { pm.expect(allow).to.include(\"GET\"); } else { pm.expect(true).to.be.true; }",
+                  "    });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

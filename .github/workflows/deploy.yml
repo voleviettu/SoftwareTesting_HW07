@@ -18,10 +18,10 @@ jobs:
         sprint: [1, 2, 3, 4, 5, '5-with-bugs']
     env:
       NODE_VERSION: '22.17.0'
-      SECRET_GOOGLE_ID: ${{ matrix.sprint == '5' && secrets.SECRET_GOOGLE_ID || '' }}
-      SECRET_GOOGLE_SECRET: ${{ matrix.sprint == '5' && secrets.SECRET_GOOGLE_SECRET || '' }}
-      SECRET_GITHUB_ID: ${{ matrix.sprint == '5' && secrets.SECRET_GITHUB_ID || '' }}
-      SECRET_GITHUB_SECRET: ${{ matrix.sprint == '5' && secrets.SECRET_GITHUB_SECRET || '' }}
+      SECRET_GOOGLE_ID: ${{ (matrix.sprint == '5' && secrets.SECRET_GOOGLE_ID) || '' }}
+      SECRET_GOOGLE_SECRET: ${{ (matrix.sprint == '5' && secrets.SECRET_GOOGLE_SECRET) || '' }}
+      SECRET_GITHUB_ID: ${{ (matrix.sprint == '5' && secrets.SECRET_GITHUB_ID) || '' }}
+      SECRET_GITHUB_SECRET: ${{ (matrix.sprint == '5' && secrets.SECRET_GITHUB_SECRET) || '' }}
     steps:
       - uses: actions/checkout@v4
       - name: Setup PHP

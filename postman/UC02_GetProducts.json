@@ -1,0 +1,1870 @@
+{
+  "info": {
+    "name": "Get Products",
+    "_postman_id": "b7b1c3a8-uc02-products-collection",
+    "description": "Test scripts for Feature 02: GET /products",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "UC02: Get products",
+      "item": [
+        {
+          "name": "TC201 - Happy Path - Get All Products",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });",
+                  "    ",
+                  "    function getJSON() {",
+                  "      let json;",
+                  "      try { json = pm.response.json(); } catch(e) { json = {}; }",
+                  "      return json || {};",
+                  "    }",
+                  "    function getDataArray(json) {",
+                  "      const d = json.data;",
+                  "      if (Array.isArray(d)) return d;",
+                  "      if (d && typeof d === 'object' && Array.isArray(d.data)) return d.data;",
+                  "      return [];",
+                  "    }",
+                  "    function normStr(v){ return (v===null||v===undefined)?'':String(v); }",
+                  "    function toNum(v){ const n = Number(v); return isNaN(n)? null : n; }",
+                  "    ",
+                  "    const js201 = getJSON();",
+                  "    pm.test(\"Has pagination shape\", function(){ ",
+                  "      pm.expect(js201).to.have.property(\"current_page\");",
+                  "      pm.expect(js201).to.have.property(\"data\");",
+                  "      pm.expect(js201).to.have.property(\"total\");",
+                  "      pm.expect(Array.isArray(js201.data)).to.be.true;",
+                  "    });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC202 - Filter by Brand ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products?by_brand=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "by_brand",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });",
+                  "    ",
+                  "    function getJSON() {",
+                  "      let json;",
+                  "      try { json = pm.response.json(); } catch(e) { json = {}; }",
+                  "      return json || {};",
+                  "    }",
+                  "    function getDataArray(json) {",
+                  "      const d = json.data;",
+                  "      if (Array.isArray(d)) return d;",
+                  "      if (d && typeof d === 'object' && Array.isArray(d.data)) return d.data;",
+                  "      return [];",
+                  "    }",
+                  "    function normStr(v){ return (v===null||v===undefined)?'':String(v); }",
+                  "    function toNum(v){ const n = Number(v); return isNaN(n)? null : n; }",
+                  "    ",
+                  "    const js202 = getJSON(), data202 = getDataArray(js202);",
+                  "    pm.test(\"All items have brand.id === '1'\", function(){ ",
+                  "      data202.forEach((p,i)=>{ ",
+                  "        pm.expect(p).to.have.property(\"brand\");",
+                  "        pm.expect(normStr(p.brand && p.brand.id)).to.eql(\"1\"); ",
+                  "      });",
+                  "    });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC203 - Filter by Category ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products?by_category=2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "by_category",
+                  "value": "2"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });",
+                  "    ",
+                  "    function getJSON() {",
+                  "      let json;",
+                  "      try { json = pm.response.json(); } catch(e) { json = {}; }",
+                  "      return json || {};",
+                  "    }",
+                  "    function getDataArray(json) {",
+                  "      const d = json.data;",
+                  "      if (Array.isArray(d)) return d;",
+                  "      if (d && typeof d === 'object' && Array.isArray(d.data)) return d.data;",
+                  "      return [];",
+                  "    }",
+                  "    function normStr(v){ return (v===null||v===undefined)?'':String(v); }",
+                  "    function toNum(v){ const n = Number(v); return isNaN(n)? null : n; }",
+                  "    ",
+                  "    const js203 = getJSON(), data203 = getDataArray(js203);",
+                  "    pm.test(\"All items have category.id === '2'\", function(){ ",
+                  "      data203.forEach((p)=>{ ",
+                  "        pm.expect(p).to.have.property(\"category\");",
+                  "        pm.expect(normStr(p.category && p.category.id)).to.eql(\"2\"); ",
+                  "      });",
+                  "    });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC204 - Filter by Price Range 10..50",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products?between=price,10,50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "between",
+                  "value": "price,10,50"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });",
+                  "    ",
+                  "    function getJSON() {",
+                  "      let json;",
+                  "      try { json = pm.response.json(); } catch(e) { json = {}; }",
+                  "      return json || {};",
+                  "    }",
+                  "    function getDataArray(json) {",
+                  "      const d = json.data;",
+                  "      if (Array.isArray(d)) return d;",
+                  "      if (d && typeof d === 'object' && Array.isArray(d.data)) return d.data;",
+                  "      return [];",
+                  "    }",
+                  "    function normStr(v){ return (v===null||v===undefined)?'':String(v); }",
+                  "    function toNum(v){ const n = Number(v); return isNaN(n)? null : n; }",
+                  "    ",
+                  "    const js204 = getJSON(), data204 = getDataArray(js204);",
+                  "    pm.test(\"All items have price within [10,50]\", function(){ ",
+                  "      data204.forEach((p)=>{ ",
+                  "        const price = toNum(p.price);",
+                  "        pm.expect(price, \"price should be a number\").to.be.a(\"number\");",
+                  "        pm.expect(price).to.be.at.least(10);",
+                  "        pm.expect(price).to.be.at.most(50);",
+                  "      });",
+                  "    });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC205 - Filter Rental Tools (is_rental=1)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products?is_rental=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "is_rental",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });",
+                  "    ",
+                  "    function getJSON() {",
+                  "      let json;",
+                  "      try { json = pm.response.json(); } catch(e) { json = {}; }",
+                  "      return json || {};",
+                  "    }",
+                  "    function getDataArray(json) {",
+                  "      const d = json.data;",
+                  "      if (Array.isArray(d)) return d;",
+                  "      if (d && typeof d === 'object' && Array.isArray(d.data)) return d.data;",
+                  "      return [];",
+                  "    }",
+                  "    function normStr(v){ return (v===null||v===undefined)?'':String(v); }",
+                  "    function toNum(v){ const n = Number(v); return isNaN(n)? null : n; }",
+                  "    ",
+                  "    const js205 = getJSON(), data205 = getDataArray(js205);",
+                  "    pm.test(\"All items have is_rental === 1\", function(){ ",
+                  "      data205.forEach((p)=>{ ",
+                  "        pm.expect(Number(p.is_rental)).to.eql(1);",
+                  "      });",
+                  "    });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC206 - Filter Purchase-Only Tools (is_rental=0)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products?is_rental=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "is_rental",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });",
+                  "    ",
+                  "    function getJSON() {",
+                  "      let json;",
+                  "      try { json = pm.response.json(); } catch(e) { json = {}; }",
+                  "      return json || {};",
+                  "    }",
+                  "    function getDataArray(json) {",
+                  "      const d = json.data;",
+                  "      if (Array.isArray(d)) return d;",
+                  "      if (d && typeof d === 'object' && Array.isArray(d.data)) return d.data;",
+                  "      return [];",
+                  "    }",
+                  "    function normStr(v){ return (v===null||v===undefined)?'':String(v); }",
+                  "    function toNum(v){ const n = Number(v); return isNaN(n)? null : n; }",
+                  "    ",
+                  "    const js206 = getJSON(), data206 = getDataArray(js206);",
+                  "    pm.test(\"All items have is_rental === 0\", function(){ ",
+                  "      data206.forEach((p)=>{ ",
+                  "        pm.expect(Number(p.is_rental)).to.eql(0);",
+                  "      });",
+                  "    });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC207 - Sort by Name Asc",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products?sort=name,asc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "name,asc"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });",
+                  "    ",
+                  "    function getJSON() {",
+                  "      let json;",
+                  "      try { json = pm.response.json(); } catch(e) { json = {}; }",
+                  "      return json || {};",
+                  "    }",
+                  "    function getDataArray(json) {",
+                  "      const d = json.data;",
+                  "      if (Array.isArray(d)) return d;",
+                  "      if (d && typeof d === 'object' && Array.isArray(d.data)) return d.data;",
+                  "      return [];",
+                  "    }",
+                  "    function normStr(v){ return (v===null||v===undefined)?'':String(v); }",
+                  "    function toNum(v){ const n = Number(v); return isNaN(n)? null : n; }",
+                  "    ",
+                  "    ",
+                  "    function isAsc(arr, accessor, ci=false){",
+                  "      let prev = null;",
+                  "      for (let i=0;i<arr.length;i++){",
+                  "        let v = accessor(arr[i]);",
+                  "        if (v===undefined || v===null) continue;",
+                  "        if (typeof v === 'string' && ci) v = v.toLowerCase();",
+                  "        if (prev===null){ prev = v; continue; }",
+                  "        if (v < prev) return false;",
+                  "        prev = v;",
+                  "      }",
+                  "      return true;",
+                  "    }",
+                  "    function isDesc(arr, accessor, ci=false){",
+                  "      let prev = null;",
+                  "      for (let i=0;i<arr.length;i++){",
+                  "        let v = accessor(arr[i]);",
+                  "        if (v===undefined || v===null) continue;",
+                  "        if (typeof v === 'string' && ci) v = v.toLowerCase();",
+                  "        if (prev===null){ prev = v; continue; }",
+                  "        if (v > prev) return false;",
+                  "        prev = v;",
+                  "      }",
+                  "      return true;",
+                  "    }",
+                  "    ",
+                  "    const js207 = getJSON(), data207 = getDataArray(js207);",
+                  "    pm.test(\"Names sorted A->Z (case-insensitive)\", function(){",
+                  "      pm.expect(isAsc(data207, p=>normStr(p.name), true)).to.be.true;",
+                  "    });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC208 - Sort by Name Desc",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products?sort=name,desc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "name,desc"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });",
+                  "    ",
+                  "    function getJSON() {",
+                  "      let json;",
+                  "      try { json = pm.response.json(); } catch(e) { json = {}; }",
+                  "      return json || {};",
+                  "    }",
+                  "    function getDataArray(json) {",
+                  "      const d = json.data;",
+                  "      if (Array.isArray(d)) return d;",
+                  "      if (d && typeof d === 'object' && Array.isArray(d.data)) return d.data;",
+                  "      return [];",
+                  "    }",
+                  "    function normStr(v){ return (v===null||v===undefined)?'':String(v); }",
+                  "    function toNum(v){ const n = Number(v); return isNaN(n)? null : n; }",
+                  "    ",
+                  "    ",
+                  "    function isAsc(arr, accessor, ci=false){",
+                  "      let prev = null;",
+                  "      for (let i=0;i<arr.length;i++){",
+                  "        let v = accessor(arr[i]);",
+                  "        if (v===undefined || v===null) continue;",
+                  "        if (typeof v === 'string' && ci) v = v.toLowerCase();",
+                  "        if (prev===null){ prev = v; continue; }",
+                  "        if (v < prev) return false;",
+                  "        prev = v;",
+                  "      }",
+                  "      return true;",
+                  "    }",
+                  "    function isDesc(arr, accessor, ci=false){",
+                  "      let prev = null;",
+                  "      for (let i=0;i<arr.length;i++){",
+                  "        let v = accessor(arr[i]);",
+                  "        if (v===undefined || v===null) continue;",
+                  "        if (typeof v === 'string' && ci) v = v.toLowerCase();",
+                  "        if (prev===null){ prev = v; continue; }",
+                  "        if (v > prev) return false;",
+                  "        prev = v;",
+                  "      }",
+                  "      return true;",
+                  "    }",
+                  "    ",
+                  "    const js208 = getJSON(), data208 = getDataArray(js208);",
+                  "    pm.test(\"Names sorted Z->A (case-insensitive)\", function(){",
+                  "      pm.expect(isDesc(data208, p=>normStr(p.name), true)).to.be.true;",
+                  "    });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC209 - Sort by Price Asc",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products?sort=price,asc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "price,asc"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });",
+                  "    ",
+                  "    function getJSON() {",
+                  "      let json;",
+                  "      try { json = pm.response.json(); } catch(e) { json = {}; }",
+                  "      return json || {};",
+                  "    }",
+                  "    function getDataArray(json) {",
+                  "      const d = json.data;",
+                  "      if (Array.isArray(d)) return d;",
+                  "      if (d && typeof d === 'object' && Array.isArray(d.data)) return d.data;",
+                  "      return [];",
+                  "    }",
+                  "    function normStr(v){ return (v===null||v===undefined)?'':String(v); }",
+                  "    function toNum(v){ const n = Number(v); return isNaN(n)? null : n; }",
+                  "    ",
+                  "    ",
+                  "    function isAsc(arr, accessor, ci=false){",
+                  "      let prev = null;",
+                  "      for (let i=0;i<arr.length;i++){",
+                  "        let v = accessor(arr[i]);",
+                  "        if (v===undefined || v===null) continue;",
+                  "        if (typeof v === 'string' && ci) v = v.toLowerCase();",
+                  "        if (prev===null){ prev = v; continue; }",
+                  "        if (v < prev) return false;",
+                  "        prev = v;",
+                  "      }",
+                  "      return true;",
+                  "    }",
+                  "    function isDesc(arr, accessor, ci=false){",
+                  "      let prev = null;",
+                  "      for (let i=0;i<arr.length;i++){",
+                  "        let v = accessor(arr[i]);",
+                  "        if (v===undefined || v===null) continue;",
+                  "        if (typeof v === 'string' && ci) v = v.toLowerCase();",
+                  "        if (prev===null){ prev = v; continue; }",
+                  "        if (v > prev) return false;",
+                  "        prev = v;",
+                  "      }",
+                  "      return true;",
+                  "    }",
+                  "    ",
+                  "    const js209 = getJSON(), data209 = getDataArray(js209);",
+                  "    pm.test(\"Prices sorted low->high\", function(){",
+                  "      pm.expect(isAsc(data209, p=>toNum(p.price))).to.be.true;",
+                  "    });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC210 - Sort by Price Desc",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products?sort=price,desc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "price,desc"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });",
+                  "    ",
+                  "    function getJSON() {",
+                  "      let json;",
+                  "      try { json = pm.response.json(); } catch(e) { json = {}; }",
+                  "      return json || {};",
+                  "    }",
+                  "    function getDataArray(json) {",
+                  "      const d = json.data;",
+                  "      if (Array.isArray(d)) return d;",
+                  "      if (d && typeof d === 'object' && Array.isArray(d.data)) return d.data;",
+                  "      return [];",
+                  "    }",
+                  "    function normStr(v){ return (v===null||v===undefined)?'':String(v); }",
+                  "    function toNum(v){ const n = Number(v); return isNaN(n)? null : n; }",
+                  "    ",
+                  "    ",
+                  "    function isAsc(arr, accessor, ci=false){",
+                  "      let prev = null;",
+                  "      for (let i=0;i<arr.length;i++){",
+                  "        let v = accessor(arr[i]);",
+                  "        if (v===undefined || v===null) continue;",
+                  "        if (typeof v === 'string' && ci) v = v.toLowerCase();",
+                  "        if (prev===null){ prev = v; continue; }",
+                  "        if (v < prev) return false;",
+                  "        prev = v;",
+                  "      }",
+                  "      return true;",
+                  "    }",
+                  "    function isDesc(arr, accessor, ci=false){",
+                  "      let prev = null;",
+                  "      for (let i=0;i<arr.length;i++){",
+                  "        let v = accessor(arr[i]);",
+                  "        if (v===undefined || v===null) continue;",
+                  "        if (typeof v === 'string' && ci) v = v.toLowerCase();",
+                  "        if (prev===null){ prev = v; continue; }",
+                  "        if (v > prev) return false;",
+                  "        prev = v;",
+                  "      }",
+                  "      return true;",
+                  "    }",
+                  "    ",
+                  "    const js210 = getJSON(), data210 = getDataArray(js210);",
+                  "    pm.test(\"Prices sorted high->low\", function(){",
+                  "      pm.expect(isDesc(data210, p=>toNum(p.price))).to.be.true;",
+                  "    });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC211 - Category=1 AND Rental=1",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products?by_category=1&is_rental=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "by_category",
+                  "value": "1"
+                },
+                {
+                  "key": "is_rental",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });",
+                  "    ",
+                  "    function getJSON() {",
+                  "      let json;",
+                  "      try { json = pm.response.json(); } catch(e) { json = {}; }",
+                  "      return json || {};",
+                  "    }",
+                  "    function getDataArray(json) {",
+                  "      const d = json.data;",
+                  "      if (Array.isArray(d)) return d;",
+                  "      if (d && typeof d === 'object' && Array.isArray(d.data)) return d.data;",
+                  "      return [];",
+                  "    }",
+                  "    function normStr(v){ return (v===null||v===undefined)?'':String(v); }",
+                  "    function toNum(v){ const n = Number(v); return isNaN(n)? null : n; }",
+                  "    ",
+                  "    const js211 = getJSON(), data211 = getDataArray(js211);",
+                  "    pm.test(\"All items match category=1 and is_rental=1\", function(){",
+                  "      data211.forEach(p=>{",
+                  "        pm.expect(normStr(p.category && p.category.id)).to.eql(\"1\");",
+                  "        pm.expect(Number(p.is_rental)).to.eql(1);",
+                  "      });",
+                  "    });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC212 - Brand=1 sorted by price desc",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products?by_brand=1&sort=price,desc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "by_brand",
+                  "value": "1"
+                },
+                {
+                  "key": "sort",
+                  "value": "price,desc"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });",
+                  "    ",
+                  "    function getJSON() {",
+                  "      let json;",
+                  "      try { json = pm.response.json(); } catch(e) { json = {}; }",
+                  "      return json || {};",
+                  "    }",
+                  "    function getDataArray(json) {",
+                  "      const d = json.data;",
+                  "      if (Array.isArray(d)) return d;",
+                  "      if (d && typeof d === 'object' && Array.isArray(d.data)) return d.data;",
+                  "      return [];",
+                  "    }",
+                  "    function normStr(v){ return (v===null||v===undefined)?'':String(v); }",
+                  "    function toNum(v){ const n = Number(v); return isNaN(n)? null : n; }",
+                  "    ",
+                  "    ",
+                  "    function isAsc(arr, accessor, ci=false){",
+                  "      let prev = null;",
+                  "      for (let i=0;i<arr.length;i++){",
+                  "        let v = accessor(arr[i]);",
+                  "        if (v===undefined || v===null) continue;",
+                  "        if (typeof v === 'string' && ci) v = v.toLowerCase();",
+                  "        if (prev===null){ prev = v; continue; }",
+                  "        if (v < prev) return false;",
+                  "        prev = v;",
+                  "      }",
+                  "      return true;",
+                  "    }",
+                  "    function isDesc(arr, accessor, ci=false){",
+                  "      let prev = null;",
+                  "      for (let i=0;i<arr.length;i++){",
+                  "        let v = accessor(arr[i]);",
+                  "        if (v===undefined || v===null) continue;",
+                  "        if (typeof v === 'string' && ci) v = v.toLowerCase();",
+                  "        if (prev===null){ prev = v; continue; }",
+                  "        if (v > prev) return false;",
+                  "        prev = v;",
+                  "      }",
+                  "      return true;",
+                  "    }",
+                  "    ",
+                  "    const js212 = getJSON(), data212 = getDataArray(js212);",
+                  "    pm.test(\"All items brand.id === '1'\", function(){",
+                  "      data212.forEach(p=>{ pm.expect(normStr(p.brand && p.brand.id)).to.eql(\"1\"); });",
+                  "    });",
+                  "    pm.test(\"Prices sorted high->low\", function(){",
+                  "      pm.expect(isDesc(data212, p=>toNum(p.price))).to.be.true;",
+                  "    });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC213 - Non-existent Brand -> Empty",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products?by_brand=99999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "by_brand",
+                  "value": "99999"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });",
+                  "    ",
+                  "    function getJSON() {",
+                  "      let json;",
+                  "      try { json = pm.response.json(); } catch(e) { json = {}; }",
+                  "      return json || {};",
+                  "    }",
+                  "    function getDataArray(json) {",
+                  "      const d = json.data;",
+                  "      if (Array.isArray(d)) return d;",
+                  "      if (d && typeof d === 'object' && Array.isArray(d.data)) return d.data;",
+                  "      return [];",
+                  "    }",
+                  "    function normStr(v){ return (v===null||v===undefined)?'':String(v); }",
+                  "    function toNum(v){ const n = Number(v); return isNaN(n)? null : n; }",
+                  "    ",
+                  "    const js213 = getJSON(), data213 = getDataArray(js213);",
+                  "    pm.test(\"Empty data array\", function(){",
+                  "      pm.expect(Array.isArray(data213)).to.be.true;",
+                  "      pm.expect(data213.length).to.eql(0);",
+                  "    });",
+                  "    pm.test(\"Total is 0 (if present)\", function(){",
+                  "      if (js213.hasOwnProperty('total')) { pm.expect(Number(js213.total)).to.eql(0); }",
+                  "    });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC214 - Invalid Brand ID Format (string)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products?by_brand=milwaukee",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "by_brand",
+                  "value": "milwaukee"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400/422\", function(){ pm.expect(pm.response.code).to.be.oneOf([400,422]); });",
+                  "    const t214 = pm.response.text().toLowerCase();",
+                  "    pm.test(\"Error mentions brand/by_brand invalid\", function(){ ",
+                  "      pm.expect(t214).to.satisfy(v => v.includes('brand') || v.includes('by_brand'));",
+                  "      pm.expect(t214).to.include('invalid');",
+                  "    });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC215 - Invalid between Format (missing)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products?between=price,100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "between",
+                  "value": "price,100"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400/422\", function(){ pm.expect(pm.response.code).to.be.oneOf([400,422]); });",
+                  "    const t215 = pm.response.text().toLowerCase();",
+                  "    pm.test(\"Error mentions between/format\", function(){ ",
+                  "      pm.expect(t215).to.include('between');",
+                  "      pm.expect(t215).to.satisfy(v => v.includes('format') || v.includes('invalid'));",
+                  "    });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC216 - Invalid between Column (only price)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products?between=name,Drill,Hammer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "between",
+                  "value": "name,Drill,Hammer"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400/422\", function(){ pm.expect(pm.response.code).to.be.oneOf([400,422]); });",
+                  "    const t216 = pm.response.text().toLowerCase();",
+                  "    pm.test(\"Error indicates only price supported\", function(){ ",
+                  "      pm.expect(t216).to.include('between');",
+                  "      pm.expect(t216).to.include('price');",
+                  "    });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC217 - between min>max -> Empty",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products?between=price,200,50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "between",
+                  "value": "price,200,50"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });",
+                  "    ",
+                  "    function getJSON() {",
+                  "      let json;",
+                  "      try { json = pm.response.json(); } catch(e) { json = {}; }",
+                  "      return json || {};",
+                  "    }",
+                  "    function getDataArray(json) {",
+                  "      const d = json.data;",
+                  "      if (Array.isArray(d)) return d;",
+                  "      if (d && typeof d === 'object' && Array.isArray(d.data)) return d.data;",
+                  "      return [];",
+                  "    }",
+                  "    function normStr(v){ return (v===null||v===undefined)?'':String(v); }",
+                  "    function toNum(v){ const n = Number(v); return isNaN(n)? null : n; }",
+                  "    ",
+                  "    const js217 = getJSON(), data217 = getDataArray(js217);",
+                  "    pm.test(\"Empty data array\", function(){",
+                  "      pm.expect(Array.isArray(data217)).to.be.true;",
+                  "      pm.expect(data217.length).to.eql(0);",
+                  "    });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC218 - Invalid sort column",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products?sort=description,asc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "description,asc"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400/422\", function(){ pm.expect(pm.response.code).to.be.oneOf([400,422]); });",
+                  "    const t218 = pm.response.text().toLowerCase();",
+                  "    pm.test(\"Error mentions sort/column\", function(){ ",
+                  "      pm.expect(t218).to.include('sort');",
+                  "      pm.expect(t218).to.satisfy(v => v.includes('column') || v.includes('invalid'));",
+                  "    });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC219 - Invalid sort direction",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products?sort=price,up",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "price,up"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400/422\", function(){ pm.expect(pm.response.code).to.be.oneOf([400,422]); });",
+                  "    const t219 = pm.response.text().toLowerCase();",
+                  "    pm.test(\"Error mentions sort/direction\", function(){ ",
+                  "      pm.expect(t219).to.include('sort');",
+                  "      pm.expect(t219).to.satisfy(v => v.includes('direction') || v.includes('asc') || v.includes('desc'));",
+                  "    });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC220 - Invalid is_rental value",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products?is_rental=yes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "is_rental",
+                  "value": "yes"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400/422\", function(){ pm.expect(pm.response.code).to.be.oneOf([400,422]); });",
+                  "    const t220 = pm.response.text().toLowerCase();",
+                  "    pm.test(\"Error mentions is_rental\", function(){ ",
+                  "      pm.expect(t220).to.include('is_rental');",
+                  "    });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC221 - Wrong Method POST -> 405",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 405 or 401\", function(){ pm.expect(pm.response.code).to.be.oneOf([405,401]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC222 - Wrong Method PUT -> 405",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 405 or 401\", function(){ pm.expect(pm.response.code).to.be.oneOf([405,401]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC223 - Pagination page=2",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products?page=2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "2"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });",
+                  "    ",
+                  "    function getJSON() {",
+                  "      let json;",
+                  "      try { json = pm.response.json(); } catch(e) { json = {}; }",
+                  "      return json || {};",
+                  "    }",
+                  "    function getDataArray(json) {",
+                  "      const d = json.data;",
+                  "      if (Array.isArray(d)) return d;",
+                  "      if (d && typeof d === 'object' && Array.isArray(d.data)) return d.data;",
+                  "      return [];",
+                  "    }",
+                  "    function normStr(v){ return (v===null||v===undefined)?'':String(v); }",
+                  "    function toNum(v){ const n = Number(v); return isNaN(n)? null : n; }",
+                  "    ",
+                  "    const js223 = getJSON();",
+                  "    pm.test(\"current_page == 2\", function(){",
+                  "      pm.expect(String(js223.current_page)).to.eql(\"2\");",
+                  "    });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC224 - Pagination out of bounds -> empty",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products?page=999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "999"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });",
+                  "    ",
+                  "    function getJSON() {",
+                  "      let json;",
+                  "      try { json = pm.response.json(); } catch(e) { json = {}; }",
+                  "      return json || {};",
+                  "    }",
+                  "    function getDataArray(json) {",
+                  "      const d = json.data;",
+                  "      if (Array.isArray(d)) return d;",
+                  "      if (d && typeof d === 'object' && Array.isArray(d.data)) return d.data;",
+                  "      return [];",
+                  "    }",
+                  "    function normStr(v){ return (v===null||v===undefined)?'':String(v); }",
+                  "    function toNum(v){ const n = Number(v); return isNaN(n)? null : n; }",
+                  "    ",
+                  "    const js224 = getJSON(), data224 = getDataArray(js224);",
+                  "    pm.test(\"Empty data array\", function(){",
+                  "      pm.expect(Array.isArray(data224)).to.be.true;",
+                  "      pm.expect(data224.length).to.eql(0);",
+                  "    });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC225 - Invalid page format",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products?page=three",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "three"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400/422\", function(){ pm.expect(pm.response.code).to.be.oneOf([400,422]); });",
+                  "    const t225 = pm.response.text().toLowerCase();",
+                  "    pm.test(\"Mentions page invalid\", function(){",
+                  "      pm.expect(t225).to.include('page');",
+                  "    });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC226 - SQL injection in sort",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products?sort=name,(SELECT(1))",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "name,(SELECT(1))"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400/422\", function(){ pm.expect(pm.response.code).to.be.oneOf([400,422]); });",
+                  "    const t226 = pm.response.text().toLowerCase();",
+                  "    pm.test(\"Input rejected/sanitized\", function(){",
+                  "      pm.expect(t226).to.satisfy(v => v.includes('invalid') || v.includes('not allowed') || v.includes('sanitize'));",
+                  "    });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC227 - Unknown query parameter ignored",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products?color=yellow",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "color",
+                  "value": "yellow"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });",
+                  "    ",
+                  "    function getJSON() {",
+                  "      let json;",
+                  "      try { json = pm.response.json(); } catch(e) { json = {}; }",
+                  "      return json || {};",
+                  "    }",
+                  "    function getDataArray(json) {",
+                  "      const d = json.data;",
+                  "      if (Array.isArray(d)) return d;",
+                  "      if (d && typeof d === 'object' && Array.isArray(d.data)) return d.data;",
+                  "      return [];",
+                  "    }",
+                  "    function normStr(v){ return (v===null||v===undefined)?'':String(v); }",
+                  "    function toNum(v){ const n = Number(v); return isNaN(n)? null : n; }",
+                  "    ",
+                  "    const js227 = getJSON();",
+                  "    pm.test(\"Has data array\", function(){",
+                  "      pm.expect(js227).to.have.property('data');",
+                  "      pm.expect(Array.isArray(js227.data)).to.be.true;",
+                  "    });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC228 - between with zero price",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products?between=price,0,10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "between",
+                  "value": "price,0,10"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });",
+                  "    ",
+                  "    function getJSON() {",
+                  "      let json;",
+                  "      try { json = pm.response.json(); } catch(e) { json = {}; }",
+                  "      return json || {};",
+                  "    }",
+                  "    function getDataArray(json) {",
+                  "      const d = json.data;",
+                  "      if (Array.isArray(d)) return d;",
+                  "      if (d && typeof d === 'object' && Array.isArray(d.data)) return d.data;",
+                  "      return [];",
+                  "    }",
+                  "    function normStr(v){ return (v===null||v===undefined)?'':String(v); }",
+                  "    function toNum(v){ const n = Number(v); return isNaN(n)? null : n; }",
+                  "    ",
+                  "    const js228 = getJSON(), data228 = getDataArray(js228);",
+                  "    pm.test(\"All prices within [0,10]\", function(){",
+                  "      data228.forEach(p=>{ const pr = toNum(p.price); pm.expect(pr).to.be.at.least(0); pm.expect(pr).to.be.at.most(10); });",
+                  "    });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC229 - between min==max exact price",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products?between=price,19.95,19.95",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "between",
+                  "value": "price,19.95,19.95"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });",
+                  "    ",
+                  "    function getJSON() {",
+                  "      let json;",
+                  "      try { json = pm.response.json(); } catch(e) { json = {}; }",
+                  "      return json || {};",
+                  "    }",
+                  "    function getDataArray(json) {",
+                  "      const d = json.data;",
+                  "      if (Array.isArray(d)) return d;",
+                  "      if (d && typeof d === 'object' && Array.isArray(d.data)) return d.data;",
+                  "      return [];",
+                  "    }",
+                  "    function normStr(v){ return (v===null||v===undefined)?'':String(v); }",
+                  "    function toNum(v){ const n = Number(v); return isNaN(n)? null : n; }",
+                  "    ",
+                  "    const js229 = getJSON(), data229 = getDataArray(js229);",
+                  "    pm.test(\"All prices are exactly 19.95\", function(){",
+                  "      data229.forEach(p=>{ const pr = toNum(p.price); pm.expect(pr).to.eql(19.95); });",
+                  "    });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC230 - Response Schema - price is number/float",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });",
+                  "    ",
+                  "    function getJSON() {",
+                  "      let json;",
+                  "      try { json = pm.response.json(); } catch(e) { json = {}; }",
+                  "      return json || {};",
+                  "    }",
+                  "    function getDataArray(json) {",
+                  "      const d = json.data;",
+                  "      if (Array.isArray(d)) return d;",
+                  "      if (d && typeof d === 'object' && Array.isArray(d.data)) return d.data;",
+                  "      return [];",
+                  "    }",
+                  "    function normStr(v){ return (v===null||v===undefined)?'':String(v); }",
+                  "    function toNum(v){ const n = Number(v); return isNaN(n)? null : n; }",
+                  "    ",
+                  "    const js230 = getJSON(), data230 = getDataArray(js230);",
+                  "    pm.test(\"Each product has numeric price\", function(){",
+                  "      data230.forEach((p, i)=>{ ",
+                  "        const n = toNum(p.price);",
+                  "        pm.expect(n, \"price at index \"+i+\" should be numeric\").to.be.a(\"number\");",
+                  "      });",
+                  "    });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC231 - Response Schema - Nested brand & category",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });",
+                  "    ",
+                  "    function getJSON() {",
+                  "      let json;",
+                  "      try { json = pm.response.json(); } catch(e) { json = {}; }",
+                  "      return json || {};",
+                  "    }",
+                  "    function getDataArray(json) {",
+                  "      const d = json.data;",
+                  "      if (Array.isArray(d)) return d;",
+                  "      if (d && typeof d === 'object' && Array.isArray(d.data)) return d.data;",
+                  "      return [];",
+                  "    }",
+                  "    function normStr(v){ return (v===null||v===undefined)?'':String(v); }",
+                  "    function toNum(v){ const n = Number(v); return isNaN(n)? null : n; }",
+                  "    ",
+                  "    const js231 = getJSON(), data231 = getDataArray(js231);",
+                  "    pm.test(\"Each product includes brand {id,name} and category {id,name}\", function(){",
+                  "      data231.forEach((p, i)=>{ ",
+                  "        pm.expect(p, \"product[\"+i+\"] has brand\").to.have.property('brand');",
+                  "        pm.expect(p.brand, \"brand object at index \"+i).to.be.an('object');",
+                  "        pm.expect(p.brand, \"brand.id at index \"+i).to.have.property('id');",
+                  "        pm.expect(p.brand, \"brand.name at index \"+i).to.have.property('name');",
+                  "        pm.expect(p, \"product[\"+i+\"] has category\").to.have.property('category');",
+                  "        pm.expect(p.category, \"category object at index \"+i).to.be.an('object');",
+                  "        pm.expect(p.category, \"category.id at index \"+i).to.have.property('id');",
+                  "        pm.expect(p.category, \"category.name at index \"+i).to.have.property('name');",
+                  "      });",
+                  "    });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC232 - Case-insensitive sort by name asc",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products?sort=name,asc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "name,asc"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function(){ pm.response.to.have.status(200); });",
+                  "    ",
+                  "    function getJSON() {",
+                  "      let json;",
+                  "      try { json = pm.response.json(); } catch(e) { json = {}; }",
+                  "      return json || {};",
+                  "    }",
+                  "    function getDataArray(json) {",
+                  "      const d = json.data;",
+                  "      if (Array.isArray(d)) return d;",
+                  "      if (d && typeof d === 'object' && Array.isArray(d.data)) return d.data;",
+                  "      return [];",
+                  "    }",
+                  "    function normStr(v){ return (v===null||v===undefined)?'':String(v); }",
+                  "    function toNum(v){ const n = Number(v); return isNaN(n)? null : n; }",
+                  "    ",
+                  "    ",
+                  "    function isAsc(arr, accessor, ci=false){",
+                  "      let prev = null;",
+                  "      for (let i=0;i<arr.length;i++){",
+                  "        let v = accessor(arr[i]);",
+                  "        if (v===undefined || v===null) continue;",
+                  "        if (typeof v === 'string' && ci) v = v.toLowerCase();",
+                  "        if (prev===null){ prev = v; continue; }",
+                  "        if (v < prev) return false;",
+                  "        prev = v;",
+                  "      }",
+                  "      return true;",
+                  "    }",
+                  "    function isDesc(arr, accessor, ci=false){",
+                  "      let prev = null;",
+                  "      for (let i=0;i<arr.length;i++){",
+                  "        let v = accessor(arr[i]);",
+                  "        if (v===undefined || v===null) continue;",
+                  "        if (typeof v === 'string' && ci) v = v.toLowerCase();",
+                  "        if (prev===null){ prev = v; continue; }",
+                  "        if (v > prev) return false;",
+                  "        prev = v;",
+                  "      }",
+                  "      return true;",
+                  "    }",
+                  "    ",
+                  "    const js232 = getJSON(), data232 = getDataArray(js232);",
+                  "    pm.test(\"Names sorted A->Z ignoring case\", function(){",
+                  "      pm.expect(isAsc(data232, p=>normStr(p.name), true)).to.be.true;",
+                  "    });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8091",
+      "type": "string"
+    }
+  ]
+}

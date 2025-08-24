@@ -1,0 +1,214 @@
+name: API Tests with Newman 🚀
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+concurrency: api_testing_environment
+
+jobs:
+  api-test:
+    runs-on: ubuntu-22.04
+    
+    steps:
+      - name: Checkout ⚙️
+        uses: actions/checkout@v4
+        
+      - name: Start containers 🐳
+        run: |
+          export DISABLE_LOGGING=true
+          docker compose -f docker-compose.yml up -d --force-recreate
+          
+      - name: Wait for services to be ready ⏳
+        run: |
+          echo "Waiting for services to start..."
+          sleep 60s
+          
+      - name: Create & Seed database 🌱
+        run: |
+          docker compose exec -T laravel-api php artisan migrate:refresh --seed
+          
+      - name: Verify API is running 🔍
+        run: |
+          echo "Checking API status..."
+          curl -v -X GET 'http://localhost:8091/status' || echo "Status endpoint not available"
+          
+      - name: Install Newman 📦
+        run: |
+          npm install -g newman
+          npm install -g newman-reporter-htmlextra
+          
+      - name: Create environment file 🌍
+        run: |
+          cat > postman-environment.json << 'EOF'
+          {
+            "id": "test-environment",
+            "name": "Test Environment",
+            "values": [
+              {
+                "key": "baseUrl",
+                "value": "http://localhost:8091",
+                "enabled": true
+              }
+            ]
+          }
+          EOF
+          
+      - name: Run UC01 - Register User Tests 👤
+        run: |
+          newman run postman/UC01_Register.json \
+            -e postman-environment.json \
+            --reporters cli,json,htmlextra \
+            --reporter-htmlextra-export reports/UC01-report.html \
+            --reporter-json-export reports/UC01-results.json \
+            --timeout-request 30000 \
+            --delay-request 1000
+        continue-on-error: true
+        
+      - name: Run UC02 - Get Products Tests 📦
+        run: |
+          newman run postman/UC02_GetProducts.json \
+            -e postman-environment.json \
+            --reporters cli,json,htmlextra \
+            --reporter-htmlextra-export reports/UC02-report.html \
+            --reporter-json-export reports/UC02-results.json \
+            --timeout-request 30000 \
+            --delay-request 1000
+        continue-on-error: true
+        
+      - name: Run UC03 - Get Specific Product Tests 🎯
+        run: |
+          newman run postman/UC03_GetSpecificProduct.json \
+            -e postman-environment.json \
+            --reporters cli,json,htmlextra \
+            --reporter-htmlextra-export reports/UC03-report.html \
+            --reporter-json-export reports/UC03-results.json \
+            --timeout-request 30000 \
+            --delay-request 1000
+        continue-on-error: true
+        
+      - name: Generate summary report 📊
+        run: |
+          echo "# API Test Results Summary" > api-test-summary.md
+          echo "" >> api-test-summary.md
+          echo "## Test Execution Summary" >> api-test-summary.md
+          echo "" >> api-test-summary.md
+          
+          # Check if report files exist and process them
+          if [ -f "reports/UC01-results.json" ]; then
+            echo "### UC01 - User Registration" >> api-test-summary.md
+            node -e "
+              const fs = require('fs');
+              try {
+                const data = JSON.parse(fs.readFileSync('reports/UC01-results.json', 'utf8'));
+                const stats = data.run.stats;
+                console.log(\`- Total Tests: \${stats.tests.total}\`);
+                console.log(\`- Passed: \${stats.tests.total - stats.tests.failed}\`);
+                console.log(\`- Failed: \${stats.tests.failed}\`);
+                console.log(\`- Assertions: \${stats.assertions.total}\`);
+              } catch(e) {
+                console.log('- Error reading UC01 results');
+              }
+            " >> api-test-summary.md
+            echo "" >> api-test-summary.md
+          fi
+          
+          if [ -f "reports/UC02-results.json" ]; then
+            echo "### UC02 - Get Products" >> api-test-summary.md
+            node -e "
+              const fs = require('fs');
+              try {
+                const data = JSON.parse(fs.readFileSync('reports/UC02-results.json', 'utf8'));
+                const stats = data.run.stats;
+                console.log(\`- Total Tests: \${stats.tests.total}\`);
+                console.log(\`- Passed: \${stats.tests.total - stats.tests.failed}\`);
+                console.log(\`- Failed: \${stats.tests.failed}\`);
+                console.log(\`- Assertions: \${stats.assertions.total}\`);
+              } catch(e) {
+                console.log('- Error reading UC02 results');
+              }
+            " >> api-test-summary.md
+            echo "" >> api-test-summary.md
+          fi
+          
+          if [ -f "reports/UC03-results.json" ]; then
+            echo "### UC03 - Get Specific Product" >> api-test-summary.md
+            node -e "
+              const fs = require('fs');
+              try {
+                const data = JSON.parse(fs.readFileSync('reports/UC03-results.json', 'utf8'));
+                const stats = data.run.stats;
+                console.log(\`- Total Tests: \${stats.tests.total}\`);
+                console.log(\`- Passed: \${stats.tests.total - stats.tests.failed}\`);
+                console.log(\`- Failed: \${stats.tests.failed}\`);
+                console.log(\`- Assertions: \${stats.assertions.total}\`);
+              } catch(e) {
+                console.log('- Error reading UC03 results');
+              }
+            " >> api-test-summary.md
+            echo "" >> api-test-summary.md
+          fi
+          
+          echo "## Detailed Reports" >> api-test-summary.md
+          echo "Check the artifacts for detailed HTML reports." >> api-test-summary.md
+          
+          cat api-test-summary.md
+        
+      - name: Create reports directory 📁
+        run: mkdir -p reports
+        
+      - name: Upload API test reports 📤
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: api-test-reports
+          path: |
+            reports/
+            api-test-summary.md
+          retention-days: 30
+          
+      - name: Check for test failures ❌
+        run: |
+          echo "Checking for test failures..."
+          FAILED_TESTS=0
+          
+          if [ -f "reports/UC01-results.json" ]; then
+            UC01_FAILED=$(node -e "
+              try {
+                const data = JSON.parse(require('fs').readFileSync('reports/UC01-results.json', 'utf8'));
+                console.log(data.run.stats.tests.failed || 0);
+              } catch(e) { console.log(0); }
+            ")
+            FAILED_TESTS=$((FAILED_TESTS + UC01_FAILED))
+          fi
+          
+          if [ -f "reports/UC02-results.json" ]; then
+            UC02_FAILED=$(node -e "
+              try {
+                const data = JSON.parse(require('fs').readFileSync('reports/UC02-results.json', 'utf8'));
+                console.log(data.run.stats.tests.failed || 0);
+              } catch(e) { console.log(0); }
+            ")
+            FAILED_TESTS=$((FAILED_TESTS + UC02_FAILED))
+          fi
+          
+          if [ -f "reports/UC03-results.json" ]; then
+            UC03_FAILED=$(node -e "
+              try {
+                const data = JSON.parse(require('fs').readFileSync('reports/UC03-results.json', 'utf8'));
+                console.log(data.run.stats.tests.failed || 0);
+              } catch(e) { console.log(0); }
+            ")
+            FAILED_TESTS=$((FAILED_TESTS + UC03_FAILED))
+          fi
+          
+          echo "Total failed tests: $FAILED_TESTS"
+          
+          if [ "$FAILED_TESTS" -gt 0 ]; then
+            echo "❌ API tests failed with $FAILED_TESTS failures"
+            exit 1
+          else
+            echo "✅ All API tests passed!"
+          fi

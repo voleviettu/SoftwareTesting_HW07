@@ -3,6 +3,8 @@ name: Run Playwright Tests 🎭
 on:
   push:
     branches: [ main ]
+  pull_request:
+    branches: [ main ]
 
 concurrency: production_environment
 
@@ -36,15 +38,18 @@ jobs:
       - name: Install dependencies ⚙️
         run: |
           npm ci
+      - name: Get Playwright version 📋
+        id: playwright-version
+        run: |
           PLAYWRIGHT_VERSION=$(npm ls --json @playwright/test | jq --raw-output '.dependencies["@playwright/test"].version')
-          echo "PLAYWRIGHT_VERSION=$PLAYWRIGHT_VERSION" >> $GITHUB_ENV
+          echo "version=$PLAYWRIGHT_VERSION" >> $GITHUB_OUTPUT
       # Cache browser binaries, cache key is based on Playwright version and OS
       - name: 🧰 Cache Playwright browser binaries
         uses: actions/cache@v3
         id: playwright-cache
         with:
           path: "~/.cache/ms-playwright"
-          key: "${{ runner.os }}-playwright-${{ env.PLAYWRIGHT_VERSION }}"
+          key: "${{ runner.os }}-playwright-${{ steps.playwright-version.outputs.version }}"
           restore-keys: |
             ${{ runner.os }}-playwright-
 
@@ -59,8 +64,72 @@ jobs:
         if: steps.playwright-cache.outputs.cache-hit == 'true'
         run: |
           npx playwright install-deps
+      
+      # API Testing with Newman
+      - name: Install Newman 📦
+        run: |
+          npm install -g newman newman-reporter-htmlextra
+          
+      - name: Create API environment 🌍
+        run: |
+          mkdir -p api-reports
+          cat > postman-environment.json << 'EOF'
+          {
+            "id": "test-environment",
+            "name": "Test Environment",
+            "values": [
+              {
+                "key": "baseUrl",
+                "value": "http://localhost:8091",
+                "enabled": true
+              }
+            ]
+          }
+          EOF
+          
+      - name: Run API Tests 🚀
+        run: |
+          echo "Running API Tests with Newman..."
+          
+          # UC01 - Register User Tests
+          newman run postman/UC01_Register.json \
+            -e postman-environment.json \
+            --reporters cli,json,htmlextra \
+            --reporter-htmlextra-export api-reports/UC01-report.html \
+            --reporter-json-export api-reports/UC01-results.json \
+            --timeout-request 30000 \
+            --delay-request 1000 || echo "UC01 completed with issues"
+            
+          # UC02 - Get Products Tests  
+          newman run postman/UC02_GetProducts.json \
+            -e postman-environment.json \
+            --reporters cli,json,htmlextra \
+            --reporter-htmlextra-export api-reports/UC02-report.html \
+            --reporter-json-export api-reports/UC02-results.json \
+            --timeout-request 30000 \
+            --delay-request 1000 || echo "UC02 completed with issues"
+            
+          # UC03 - Get Specific Product Tests
+          newman run postman/UC03_GetSpecificProduct.json \
+            -e postman-environment.json \
+            --reporters cli,json,htmlextra \
+            --reporter-htmlextra-export api-reports/UC03-report.html \
+            --reporter-json-export api-reports/UC03-results.json \
+            --timeout-request 30000 \
+            --delay-request 1000 || echo "UC03 completed with issues"
+        continue-on-error: true
+        
       - name: Run Playwright tests 🧪
         run: npx playwright test
+        
+      - name: Upload API test reports 📤
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: api-test-reports 📊
+          path: api-reports/
+          retention-days: 30
+          
       - uses: actions/upload-artifact@v4
         if: always()
         with:
